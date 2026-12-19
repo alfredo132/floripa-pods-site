@@ -47,12 +47,7 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 1. Contratar a VPS (ex.: Hostinger KVM 1, Ubuntu 24.04) e o domínio (Registro.br).
 2. Apontar o DNS (registros A `@` e `www`) para o IP da VPS.
 3. SyncPay: cadastrar o IP da VPS em **IPs Autorizados** e criar a chave com permissão **Venda**.
-4. Na VPS:
-   - instalar Node 22, nginx, certbot e pm2;
-   - enviar o ZIP e rodar `npm install --omit=dev`;
-   - criar o `.env` a partir do `.env.example`;
-   - ligar o site com `pm2`;
-   - configurar o nginx e o HTTPS com certbot.
+4. Na VPS (Hostinger, Campinas, Ubuntu 24.04): colar o comando único do LEIA-ME (passo 3). Ele usa `gh` para clonar o repo privado em `/opt/loja` e roda `scripts/instalar-vps.sh`, que instala Node 22, nginx, ufw, pm2 e certbot, cria o `.env` (dados em `/var/lib/loja`) e liga o HTTPS se o DNS já apontar. Atualizações: `scripts/atualizar-vps.sh`. O instalador foi testado de ponta a ponta neste container (com systemctl/ufw simulados).
 5. Rodar `npm run testar-syncpay` e `npm run criar-webhook -- https://DOMINIO`, colar o `SYNCPAY_WEBHOOK_SECRET` no `.env`, trocar para `SYNCPAY_MODE=producao` e rodar `pm2 restart loja`.
 6. Compra real de teste: produto a R$ 1,00 + R$ 10 de entrega. Conferir pedido pago e estoque baixando, depois reembolsar.
 7. Só então desativar a Kyte.

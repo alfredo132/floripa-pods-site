@@ -33,74 +33,32 @@ No painel da SyncPay, em **API**:
 1. Na aba **IPs Autorizados**, cadastre `SEU_IP`.
 2. Na aba **Chaves API**, crie uma chave com a permissão **Venda**. Anote o `client_id` e o `client_secret`. O secret só aparece uma vez.
 
-### 3. Enviar o site para a VPS
-No seu computador, abra o PowerShell na pasta onde está o `floripa-pods-site.zip` e rode:
+### 3. Instalar a loja na VPS (um comando só)
+No painel da Hostinger, abra o **Terminal do navegador** da VPS e cole este comando inteiro:
 
-```
-scp floripa-pods-site.zip root@SEU_IP:/root/
-```
-
-### 4. Instalar o que o site precisa (uma vez só)
-Entre na VPS (`ssh root@SEU_IP`, ou pelo terminal do navegador no painel da Hostinger) e rode:
-
-```
-apt update && apt install -y unzip nginx certbot python3-certbot-nginx
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-apt install -y nodejs
-npm install -g pm2
+```bash
+apt-get update && apt-get install -y gh git && gh auth login -h github.com -p https -w && gh repo clone alfredo132/floripa-pods-site /opt/loja && gh auth setup-git && bash /opt/loja/scripts/instalar-vps.sh
 ```
 
-### 5. Configurar o site
-```
-cd /root && unzip floripa-pods-site.zip && cd floripa-pods-site
-npm install --omit=dev
-cp .env.example .env
-nano .env
-```
+Durante a instalação:
+1. Aparece um **código de 8 letras**. Abra `github.com/login/device` no celular, entre na sua conta do GitHub e digite o código. Isso deixa a VPS baixar o site, que é privado.
+2. Ele pergunta o **domínio**. Digite (ex.: `floripapods.com.br`) ou só aperte Enter se ainda não tiver.
+3. Ele pede uma **senha para o painel** `/admin` (mínimo 8 caracteres: letras, números e `@ ! . _ -`). Anote.
 
-No `.env`, preencha:
-- `ADMIN_PASSWORD`: uma senha forte para o painel;
-- `SYNCPAY_CLIENT_ID` e `SYNCPAY_CLIENT_SECRET`: os dados da chave.
+O instalador faz o resto sozinho: Node 22, Nginx, firewall, pm2 (a loja volta sozinha se a VPS reiniciar) e, se o domínio já apontar para a VPS, o HTTPS (cadeado). No fim ele mostra o **IP**, o link do site e o do painel.
 
-Deixe `SYNCPAY_MODE=simulado` por enquanto. Para salvar no nano: Ctrl+O, Enter e Ctrl+X.
+A loja começa em **modo de teste** (o Pix não cobra de verdade). Faça um pedido e use **Simular pagamento** no painel para ver o fluxo completo.
 
-### 6. Ligar o site
-```
-pm2 start npm --name loja -- start
-pm2 save
-pm2 startup
+Se o domínio só passar a apontar para a VPS depois, rode de novo `bash /opt/loja/scripts/instalar-vps.sh` para ligar o HTTPS. Rodar de novo é seguro: não apaga estoque, pedidos nem a senha.
+
+### 4. Ligar a SyncPay de verdade
+Primeiro coloque a chave no arquivo de configuração (só você digita, nunca mande em chat):
+
+```bash
+nano /opt/loja/.env
 ```
 
-O `pm2` mantém o site ligado e o religa sozinho se a VPS reiniciar.
-
-### 7. Nginx e HTTPS
-Crie o arquivo de configuração com `nano /etc/nginx/sites-available/loja` e cole:
-
-```
-server {
-    server_name seudominio.com.br www.seudominio.com.br;
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Depois ative a configuração e gere o certificado HTTPS:
-
-```
-ln -s /etc/nginx/sites-available/loja /etc/nginx/sites-enabled/
-rm -f /etc/nginx/sites-enabled/default
-nginx -t && systemctl reload nginx
-certbot --nginx -d seudominio.com.br -d www.seudominio.com.br
-```
-
-Abra `https://seudominio.com.br`: a loja já deve aparecer, ainda em modo de teste. Faça um pedido e use o botão **Simular pagamento** no painel (`https://seudominio.com.br/admin`) para ver o fluxo completo.
-
-### 8. Ligar a SyncPay de verdade
-Dentro da pasta `/root/floripa-pods-site`:
+Preencha `SYNCPAY_CLIENT_ID=` e `SYNCPAY_CLIENT_SECRET=`, salve com Ctrl+O, Enter, e saia com Ctrl+X. Depois, dentro da pasta `/opt/loja`:
 
 ```
 npm run testar-syncpay
@@ -116,7 +74,7 @@ Copie essa linha para o `.env`, troque `SYNCPAY_MODE=simulado` por `SYNCPAY_MODE
 pm2 restart loja
 ```
 
-### 9. Teste real antes de divulgar
+### 5. Teste real antes de divulgar
 1. No painel, em **Estoque e preços**, coloque temporariamente R$ 1,00 no preço de um produto.
 2. Compre esse produto pelo site e pague o Pix (R$ 1,00 + R$ 10,00 de entrega).
 3. Confira se a tela muda sozinha para "Pagamento aprovado", se o pedido aparece como **Pago** no painel e se o estoque baixou 1.
@@ -128,9 +86,10 @@ Só depois disso desative a loja antiga.
 
 - **Pedidos:** `https://seudominio.com.br/admin`, aba **Pedidos**. Mude a entrega para "Saiu para entrega" e "Entregue". Clique no telefone do cliente para ligar.
 - **Estoque, preços e produtos fora de venda:** aba **Estoque e preços**. Clique fora do campo para salvar.
-- **Mudar a taxa de entrega ou o aviso do topo:** edite o `.env` (`TAXA_ENTREGA`, `LOJA_AVISO_TITULO`, `LOJA_AVISO`; deixe `LOJA_AVISO=` vazio para esconder o aviso) e rode `pm2 restart loja`.
+- **Mudar a taxa de entrega ou o aviso do topo:** edite o `/opt/loja/.env` (`TAXA_ENTREGA`, `LOJA_AVISO_TITULO`, `LOJA_AVISO`; deixe `LOJA_AVISO=` vazio para esconder o aviso) e rode `pm2 restart loja`.
 - **Ver erros:** `pm2 logs loja`.
-- **Backup:** copie de vez em quando a pasta `data/`. Os produtos estão em `data/products.json` e os pedidos em `data/orders.json`.
+- **Backup:** copie de vez em quando a pasta `/var/lib/loja` da VPS. Os produtos estão em `products.json` e os pedidos em `orders.json`.
+- **Atualizar o site depois de mudanças no GitHub:** `bash /opt/loja/scripts/atualizar-vps.sh`.
 
 ## Para quem for mexer no código
 
