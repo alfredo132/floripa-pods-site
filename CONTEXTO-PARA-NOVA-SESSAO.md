@@ -16,7 +16,7 @@ O site está no ZIP `floripa-pods-site.zip`:
   - texto "Entrega no mesmo dia em toda Florianópolis";
   - aviso de férias (configurável no `.env`);
   - filtro por marca, carrinho e confirmação de 18 anos.
-- **Checkout**: nome, CPF (com validação), WhatsApp, e-mail, endereço em Florianópolis e taxa de entrega de **R$ 10**.
+- **Checkout**: nome, CPF (com validação), telefone, e-mail, endereço em Florianópolis e taxa de entrega de **R$ 10**.
 - **Pix SyncPay** (`lib/syncpay.js`):
   - token em `POST /api/partner/v1/auth-token` (client_id e client_secret, dura 1 hora e fica em cache);
   - cobrança em `POST /api/partner/v1/cash-in`, que devolve `pix_code` e `identifier`;

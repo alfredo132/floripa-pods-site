@@ -36,7 +36,7 @@
         ${o.alerta ? `<p class="alerta">${esc(o.alerta)}</p>` : ''}
         <ul>${o.itens.map((i) => `<li>${i.qtd}× ${esc(i.nome)}: ${brl(i.preco * i.qtd)}</li>`).join('')}</ul>
         <p>Entrega: ${brl(o.taxa_entrega)} · <strong>Total: ${brl(o.total)}</strong></p>
-        <p><strong>${esc(o.cliente?.nome)}</strong> · ${tel ? `<a href="https://wa.me/55${esc(tel)}" target="_blank" rel="noopener">${esc(tel)}</a>` : ''} · ${esc(o.cliente?.email)}</p>
+        <p><strong>${esc(o.cliente?.nome)}</strong> · ${tel ? `<a href="tel:+55${esc(tel)}">${esc(tel)}</a>` : ''} · ${esc(o.cliente?.email)}</p>
         <p>${esc(e.rua)}, ${esc(e.numero)}${e.complemento ? ` - ${esc(e.complemento)}` : ''} · ${esc(e.bairro)}, Florianópolis${e.referencia ? ` · Ref.: ${esc(e.referencia)}` : ''}</p>
         ${o.observacao ? `<p>Obs.: ${esc(o.observacao)}</p>` : ''}
         <div class="linha">

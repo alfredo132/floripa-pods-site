@@ -18,7 +18,6 @@ const WEBHOOK_SECRET = process.env.SYNCPAY_WEBHOOK_SECRET || '';
 
 const CONFIG_PUBLICA = {
   loja: process.env.LOJA_NOME || 'Floripa Pods',
-  whatsapp: (process.env.LOJA_WHATSAPP || '').replace(/\D/g, ''),
   taxa_entrega: TAXA_ENTREGA,
   aviso_titulo: process.env.LOJA_AVISO_TITULO || 'AVISO DE FÉRIAS',
   aviso: process.env.LOJA_AVISO ?? 'Dia 25 de dezembro ao dia 07 de janeiro estaremos de férias, façam seus pedidos antes para não ficar sem Pod no final do ano!',

@@ -291,9 +291,6 @@
         if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;
         $('#aviso').hidden = false;
       }
-      if (config.whatsapp) {
-        $('#rodape-whats').innerHTML = `Dúvidas? <a href="https://wa.me/${esc(config.whatsapp)}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>`;
-      }
       await carregarProdutos();
     } catch {
       $('#produtos').innerHTML = '<p class="vazio">Não foi possível carregar os produtos. Atualize a página.</p>';

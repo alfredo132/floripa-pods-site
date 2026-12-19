@@ -59,7 +59,6 @@ nano .env
 ```
 
 No `.env`, preencha:
-- `LOJA_WHATSAPP`: o seu número;
 - `ADMIN_PASSWORD`: uma senha forte para o painel;
 - `SYNCPAY_CLIENT_ID` e `SYNCPAY_CLIENT_SECRET`: os dados da chave.
 
@@ -127,7 +126,7 @@ Só depois disso desative a loja antiga.
 
 ## Dia a dia
 
-- **Pedidos:** `https://seudominio.com.br/admin`, aba **Pedidos**. Mude a entrega para "Saiu para entrega" e "Entregue". O telefone do cliente abre o WhatsApp.
+- **Pedidos:** `https://seudominio.com.br/admin`, aba **Pedidos**. Mude a entrega para "Saiu para entrega" e "Entregue". Clique no telefone do cliente para ligar.
 - **Estoque, preços e produtos fora de venda:** aba **Estoque e preços**. Clique fora do campo para salvar.
 - **Mudar a taxa de entrega ou o aviso do topo:** edite o `.env` (`TAXA_ENTREGA`, `LOJA_AVISO_TITULO`, `LOJA_AVISO`; deixe `LOJA_AVISO=` vazio para esconder o aviso) e rode `pm2 restart loja`.
 - **Ver erros:** `pm2 logs loja`.
