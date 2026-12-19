@@ -43,6 +43,16 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 - A chave da SyncPay **nunca** vai para o chat nem para o navegador. Ela fica só no `.env` da VPS.
 - O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
 
+## Situação atual (no ar)
+- Site no ar em **https://floripapodss.com** (domínio .com na Hostinger, privacidade WHOIS). VPS Hostinger KVM 2, Campinas, Ubuntu 24.04, IP **189.12.84.133**.
+- Código em `/opt/loja`, dados em `/var/lib/loja`, `.env` em `/opt/loja/.env` (só na VPS). Atualização automática a cada 5 min a partir da `main` (cron `/etc/cron.d/loja-atualizar`).
+- SyncPay: chave guardada, webhook cadastrado, **SYNCPAY_MODE=producao** (pagamentos reais ligados).
+- Checkout: **Pix** (entrega grátis, `TAXA_PIX=0`) ou **Cartão na entrega** (taxa `TAXA_CARTAO=10`, pedido entra como `na_entrega` e baixa estoque na hora).
+- Painel: https://floripapodss.com/admin, usuário `admin`. Nova senha: `bash /opt/loja/scripts/trocar-senha-painel.sh`.
+- Scripts na VPS: `instalar-vps.sh`, `atualizar-vps.sh`, `atualizacao-automatica.sh`, `ligar-syncpay.sh`, `ligar-pagamentos-reais.sh`, `trocar-senha-painel.sh`.
+- O console web da Hostinger cola `^[[200~` junto: peça para o usuário **digitar** os comandos, um por vez.
+- Pendente: nome do recebedor do Pix no banco, para pôr em `pix_recebedor` (server.js, `LOJA_PIX_RECEBEDOR`).
+
 ## ⚠️ Pedido permanente do dono: "desative o site de Floripa"
 Quando o usuário disser **"desative o site de Floripa"** (ou parecido), ele quer o site **fora do ar** para os clientes.
 - Como fazer: criar o arquivo vazio `SITE-DESATIVADO` na raiz do repositório, commitar e dar push na `main`.
