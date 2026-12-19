@@ -19,6 +19,14 @@
         <img src="/img/logo.jpg" alt="" width="44" height="44">
         <span>Floripa Pods</span>
       </a>
+      <nav class="topo-links" aria-label="Atalhos">
+        <a href="#sobre">Sobre nós</a>
+        <a href="#contato">Contato</a>
+        <a href="tel:+5548998714815" class="topo-tel">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.6a1 1 0 0 1-.25 1Z"/></svg>
+          <span>(48) 99871-4815</span>
+        </a>
+      </nav>
       <button class="btn-carrinho" id="abrir-carrinho" aria-label="Abrir carrinho">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.4 2H21l-2.2 8.2a2 2 0 0 1-1.9 1.5H8.4a2 2 0 0 1-2-1.6L4.4 4H2V2h4a1 1 0 0 1 1 .8L7.2 4Z"/></svg>
         <span>Carrinho</span>
@@ -46,31 +54,52 @@
     </section>
 
     <div class="loja">
-      <aside class="categorias">
-        <h2>CATEGORIAS</h2>
-        <nav class="marcas" id="marcas" aria-label="Categorias"></nav>
+      <aside class="lado">
+        <div class="categorias">
+          <h2>CATEGORIAS</h2>
+          <nav class="marcas" id="marcas-lado" aria-label="Categorias (lateral)"></nav>
+        </div>
+        <section id="sobre" class="sobre">
+          <h2>SOBRE NÓS</h2>
+          <p>Sejam bem-vindos à Floripa Pods!</p>
+          <p>Aqui você encontra os melhores pods do mercado com preço justo e atendimento rápido.</p>
+          <p>Temos entregadores próprios rodando a cidade todos os dias: seu pedido chega no mesmo dia em qualquer bairro de Florianópolis, da Ilha ao Continente.</p>
+        </section>
+
+        <section id="contato" class="sobre contato">
+          <h2>ENTRE EM CONTATO</h2>
+          <ul>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l2 4.6-2.1 1.6a12 12 0 0 0 5.9 5.9l1.6-2.1L21 15l-.5 2.4A2.5 2.5 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6a2.5 2.5 0 0 1 2.1-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><a href="tel:+5548998714815">(48) 99871-4815</a></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><a href="https://www.instagram.com/floripaapods/" target="_blank" rel="noopener">@floripaapods</a></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><a href="mailto:floripapods@gmail.com">floripapods@gmail.com</a></li>
+          </ul>
+        </section>
       </aside>
+      <div class="coluna">
+      <div class="barra-cat" id="barra-cat">
+        <div class="barra-linha">
+          <button type="button" class="barra-btn" id="btn-busca" aria-label="Buscar produto" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.4-2.1L21 21"/></svg>
+          </button>
+          <button type="button" class="barra-btn seta" id="cat-esq" aria-label="Ver categorias anteriores">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></svg>
+          </button>
+          <nav class="marcas" id="marcas" aria-label="Categorias"></nav>
+          <button type="button" class="barra-btn seta" id="cat-dir" aria-label="Ver mais categorias">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="busca" id="busca" hidden>
+          <input type="search" id="campo-busca" placeholder="Buscar sabor ou produto (ex.: menta, ignite 50.000)" aria-label="Buscar produto" autocomplete="off">
+        </div>
+      </div>
       <div class="vitrine" id="vitrine">
         <section id="produtos" class="grade" aria-live="polite"></section>
         <p id="vazio" class="vazio" hidden>Nenhum produto disponível nesta categoria no momento.</p>
       </div>
+      </div>
     </div>
 
-    <section id="sobre" class="sobre">
-      <h2>SOBRE NÓS</h2>
-      <p>Sejam bem-vindos à Floripa Pods!</p>
-      <p>Aqui você encontra os melhores pods do mercado com preço justo e atendimento rápido.</p>
-      <p>Temos entregadores próprios rodando a cidade todos os dias: seu pedido chega no mesmo dia em qualquer bairro de Florianópolis, da Ilha ao Continente.</p>
-    </section>
-
-    <section id="contato" class="sobre contato">
-      <h2>ENTRE EM CONTATO</h2>
-      <ul>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l2 4.6-2.1 1.6a12 12 0 0 0 5.9 5.9l1.6-2.1L21 15l-.5 2.4A2.5 2.5 0 0 1 18 19.5 15.5 15.5 0 0 1 4.5 6a2.5 2.5 0 0 1 2.1-2.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><a href="tel:+5548998714815">(48) 99871-4815</a></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg><a href="https://www.instagram.com/floripaapods/" target="_blank" rel="noopener">@floripaapods</a></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m3.5 6 8.5 7 8.5-7" fill="none" stroke="currentColor" stroke-width="2"/></svg><a href="mailto:floripapods@gmail.com">floripapods@gmail.com</a></li>
-      </ul>
-    </section>
   </main>
 
   <footer class="rodape">

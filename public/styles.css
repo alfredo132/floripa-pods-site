@@ -51,16 +51,34 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
 .marcas button:hover { border-color: var(--verde-escuro); color: var(--texto); }
 .marcas button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #04140a; }
 
-.categorias h2 { display: none; }
-.vitrine { scroll-margin-top: 80px; }
-@media (min-width: 900px) {
-  .loja { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
-  .categorias { position: sticky; top: 84px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 12px; max-height: calc(100vh - 100px); overflow-y: auto; }
-  .categorias h2 { display: block; margin: 0 0 10px 10px; font-size: 14px; letter-spacing: .4px; }
-  .categorias .marcas { flex-direction: column; gap: 2px; overflow: visible; padding: 0; }
-  .categorias .marcas button { text-align: left; border: 0; border-radius: 8px; padding: 9px 12px; background: none; color: var(--texto); font-weight: 500; }
-  .categorias .marcas button:hover { background: var(--painel-2); }
-  .categorias .marcas button[aria-pressed="true"] { background: var(--texto); color: #fff; font-weight: 700; }
+.topo-inner { gap: 14px; }
+.topo-links { display: flex; align-items: center; gap: 18px; margin-left: auto; font-weight: 600; font-size: 15px; }
+.topo-links a { color: var(--texto); text-decoration: none; }
+.topo-links a:hover { color: var(--verde-escuro); }
+.topo-tel { display: inline-flex; align-items: center; gap: 6px; background: var(--painel-2); border-radius: 10px; padding: 7px 12px; }
+
+.barra-cat { position: sticky; top: 64px; z-index: 8; background: var(--fundo); padding: 10px 0 12px; margin-bottom: 6px; }
+.barra-linha { display: flex; align-items: center; gap: 8px; }
+.barra-btn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; color: var(--texto); box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.barra-btn:hover { border-color: var(--verde-escuro); }
+.barra-btn[aria-expanded="true"] { background: var(--texto); color: #fff; border-color: var(--texto); }
+.barra-btn:disabled { opacity: .35; cursor: default; }
+.barra-cat .marcas { flex: 1; min-width: 0; padding: 2px; scrollbar-width: none; scroll-behavior: smooth; }
+.barra-cat .marcas::-webkit-scrollbar { display: none; }
+.barra-cat .marcas button { color: var(--texto); font-weight: 600; text-transform: uppercase; height: 44px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.busca { margin-top: 10px; }
+.busca input { width: 100%; height: 46px; border: 1px solid var(--borda); border-radius: 10px; padding: 0 14px; font: inherit; background: var(--painel); }
+.busca input:focus { outline: 2px solid var(--verde); border-color: var(--verde); }
+.vitrine { scroll-margin-top: 140px; }
+#sobre, #contato { scroll-margin-top: 90px; }
+@media (max-width: 900px) {
+  .topo-links a:not(.topo-tel) { display: none; }
+}
+@media (max-width: 640px) {
+  .topo-tel span { display: none; }
+  .topo-tel { padding: 9px; }
+  .barra-btn.seta { display: none; }
+  .barra-cat { top: 60px; }
 }
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 .card { background: var(--painel); box-shadow: 0 1px 3px rgba(0,0,0,.06); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
@@ -86,13 +104,13 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
 .largo { width: 100%; }
 .vazio { text-align: center; color: var(--suave); padding: 30px; }
 
-.sobre { max-width: 720px; margin: 36px auto 8px; padding: 22px 24px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); }
+.sobre { margin: 0; padding: 22px 24px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); }
 .sobre h2 { margin: 0 0 12px; font-size: 15px; letter-spacing: .4px; }
-.sobre p { margin: 0 0 12px; font-size: 17px; line-height: 1.5; }
+.sobre p { margin: 0 0 12px; font-size: 16px; line-height: 1.5; }
 .sobre p:last-child { margin-bottom: 0; }
-.contato { margin-top: 16px; }
+.contato { margin-top: 0; }
 .contato ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.contato li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 600; }
+.contato li { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
 .contato svg { width: 24px; height: 24px; flex: none; color: var(--texto); }
 .contato a { color: var(--texto); text-decoration: none; overflow-wrap: anywhere; }
 .contato a:hover { color: var(--verde-texto); text-decoration: underline; }
@@ -174,3 +192,21 @@ input:focus, textarea:focus { border-color: var(--verde-escuro); outline: none; 
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .dlg.lateral .fechar { align-self: flex-end; float: none; margin: 0 0 4px; }
+
+/* Coluna lateral: categorias, Sobre nós e Contato (como na loja antiga) */
+.loja { display: flex; flex-direction: column; }
+.lado { order: 2; display: grid; gap: 16px; margin-top: 32px; }
+.coluna { order: 1; min-width: 0; }
+.categorias { display: none; }
+@media (min-width: 900px) {
+  .loja { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .lado { order: 0; margin-top: 10px; position: sticky; top: 78px; max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .coluna { order: 0; }
+  .categorias { display: block; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 12px; }
+  .categorias h2 { margin: 0 0 10px 10px; font-size: 14px; letter-spacing: .4px; }
+  .categorias .marcas { flex-direction: column; gap: 2px; overflow: visible; padding: 0; }
+  .categorias .marcas button { text-align: left; border: 0; border-radius: 8px; padding: 9px 12px; background: none; color: var(--texto); font-weight: 500; }
+  .categorias .marcas button:hover { background: var(--painel-2); }
+  .categorias .marcas button[aria-pressed="true"] { background: var(--texto); color: #fff; font-weight: 700; }
+  .sobre { padding: 18px 20px; }
+}

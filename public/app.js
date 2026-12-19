@@ -7,6 +7,7 @@
   let config = { taxa_entrega: 10 };
   let produtos = [];
   let marcaAtual = 'TODOS';
+  let busca = '';
   // Ordem das categorias no menu. Só aparecem as que têm produto à venda no site.
   const CATEGORIAS = ['ELFBAR', 'IGNITE', 'OXBAR', 'BLVK', 'LIFEPOD', 'BLACKSHEEP', 'LOST MARY', 'BLVK LIQUIDO', 'IGNITE LIQUIDOS',
     'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY', 'DOJO', 'OUTROS'];
@@ -45,12 +46,30 @@
   function renderMarcas() {
     const temProduto = new Set(produtos.map((p) => p.marca));
     const marcas = ['TODOS', ...new Set([...CATEGORIAS.filter((c) => temProduto.has(c)), ...temProduto])];
-    $('#marcas').innerHTML = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual}">${m === 'TODOS' ? 'INÍCIO' : esc(m)}</button>`).join('');
+    const html = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual && !busca}">${m === 'TODOS' ? 'INÍCIO' : esc(m)}</button>`).join('');
+    $('#marcas').innerHTML = html;
+    $('#marcas-lado').innerHTML = html;
+    setas();
   }
 
+  // Setas da barra de categorias
+  function setas() {
+    const n = $('#marcas');
+    $('#cat-esq').disabled = n.scrollLeft <= 2;
+    $('#cat-dir').disabled = n.scrollLeft + n.clientWidth >= n.scrollWidth - 2;
+  }
+  const rolar = (dir) => { const n = $('#marcas'); n.scrollBy({ left: dir * n.clientWidth * 0.7 }); };
+
+  // Busca por nome
+  const normal = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
   function renderProdutos() {
-    const lista = produtos.filter((p) => marcaAtual === 'TODOS' || p.marca === marcaAtual);
+    const termos = normal(busca).split(/\s+/).filter(Boolean);
+    const lista = termos.length
+      ? produtos.filter((p) => { const t = normal(p.nome + ' ' + p.marca); return termos.every((w) => t.includes(w)); })
+      : produtos.filter((p) => marcaAtual === 'TODOS' || p.marca === marcaAtual);
     $('#vazio').hidden = lista.length > 0;
+    $('#vazio').textContent = termos.length ? 'Nenhum produto encontrado para essa busca.' : 'Nenhum produto disponível nesta categoria no momento.';
     $('#produtos').innerHTML = lista.map((p) => {
       const [disp, cls] = textoDisp(p);
       const d = desconto(p);
@@ -229,7 +248,9 @@
     const t = e.target.closest('button, a');
     if (!t) return;
     if (t.dataset.marca) {
-      marcaAtual = t.dataset.marca; renderMarcas(); renderProdutos();
+      marcaAtual = t.dataset.marca;
+      if (busca) { busca = ''; $('#campo-busca').value = ''; }
+      renderMarcas(); renderProdutos();
       const topo = $('#vitrine').getBoundingClientRect().top;
       if (topo < 0) $('#vitrine').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     }
@@ -248,6 +269,22 @@
       dlg.close();
       if (dlg.id === 'dlg-pix') clearTimeout(timerPix);
     }
+  });
+
+  $('#cat-esq').addEventListener('click', () => rolar(-1));
+  $('#cat-dir').addEventListener('click', () => rolar(1));
+  $('#marcas').addEventListener('scroll', setas, { passive: true });
+  addEventListener('resize', setas);
+  $('#btn-busca').addEventListener('click', () => {
+    const aberto = $('#busca').hidden;
+    $('#busca').hidden = !aberto;
+    $('#btn-busca').setAttribute('aria-expanded', String(aberto));
+    if (aberto) $('#campo-busca').focus();
+    else if (busca) { busca = ''; $('#campo-busca').value = ''; renderMarcas(); renderProdutos(); }
+  });
+  $('#campo-busca').addEventListener('input', (e) => {
+    busca = e.target.value.trim();
+    renderMarcas(); renderProdutos();
   });
 
   $('#abrir-carrinho').addEventListener('click', () => { renderCarrinho(); $('#dlg-carrinho').showModal(); });
