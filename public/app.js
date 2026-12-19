@@ -92,7 +92,9 @@
           <h3><button data-ver="${esc(p.id)}">${esc(p.nome)}</button></h3>
           <p class="precos">${d ? `<s>${brl(p.preco_de)}</s> ` : ''}<span>${brl(p.preco)}</span></p>
           <p class="disp ${cls}">${disp}</p>
-          <button class="btn-principal" data-add="${esc(p.id)}" ${p.disponivel <= 0 ? 'disabled' : ''}>${p.disponivel <= 0 ? 'Esgotado' : 'Adicionar'}</button>
+          ${p.disponivel <= 0
+            ? '<span class="esgotado-tag">Esgotado</span>'
+            : `<button class="btn-mais" data-add="${esc(p.id)}" aria-label="Adicionar ${esc(p.nome)} ao carrinho"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`}
         </div>
       </article>`;
     }).join('');
