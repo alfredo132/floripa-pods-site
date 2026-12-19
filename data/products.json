@@ -458,7 +458,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-abacaxi-gelado.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi gelado.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -480,7 +480,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-blueberry-ice.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Blueberry ice.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -491,7 +491,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-kiwi-com-acai.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Kiwi com açaí.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -502,7 +502,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-maca-verde.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Maçã verde.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -546,7 +546,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-menta-gelada.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Menta gelada.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -557,7 +557,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-menthol.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Menthol.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -601,7 +601,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-morango-gelado.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Morango gelado.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -634,7 +634,7 @@
     "preco": 159.9,
     "estoque": 5,
     "imagem": "/img/produtos/ignite-50-000-v500-uva-gelada.jpg",
-    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Uva gelada.",
+    "descricao": "Pod descartável Ignite 50.000 V500, com até 50.000 puffs. Sabor: Abacaxi com manga.",
     "ativo": true
   },
   {
@@ -975,7 +975,7 @@
     "preco": 179.9,
     "estoque": 7,
     "imagem": "/img/produtos/oxbar-100-000-abacaxi-gelado.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Abacaxi gelado.",
     "ativo": true
   },
   {
@@ -986,7 +986,7 @@
     "preco": 179.9,
     "estoque": 5,
     "imagem": "/img/produtos/oxbar-100-000-amora-uva-e-mirtilo-grand-purple.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Amora uva e mirtilo (Grand purple).",
     "ativo": true
   },
   {
@@ -997,7 +997,7 @@
     "preco": 179.9,
     "estoque": 5,
     "imagem": "/img/produtos/oxbar-100-000-maracuja-abacaxi-e-manga-ox-love.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Maracujá abacaxi e manga (ox love).",
     "ativo": true
   },
   {
@@ -1008,7 +1008,7 @@
     "preco": 179.9,
     "estoque": 7,
     "imagem": "/img/produtos/oxbar-100-000-melancia-gelada.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Melancia gelada.",
     "ativo": true
   },
   {
@@ -1019,7 +1019,7 @@
     "preco": 179.9,
     "estoque": 5,
     "imagem": "/img/produtos/oxbar-100-000-menta-refrescante.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Menta refrescante.",
     "ativo": true
   },
   {
@@ -1030,7 +1030,7 @@
     "preco": 179.9,
     "estoque": 5,
     "imagem": "/img/produtos/oxbar-100-000-morango-com-kiwi.jpg",
-    "descricao": "Oxbar com até 100.000 puffs.",
+    "descricao": "Pod descartável Oxbar 100.000, com até 100.000 puffs. Sabor: Morango com kiwi.",
     "ativo": true
   },
   {
@@ -1162,7 +1162,7 @@
     "preco": 149.9,
     "estoque": 4,
     "imagem": "/img/produtos/oxbar-50-000-invisible-menthol.jpg",
-    "descricao": "Pod descartável Oxbar 50.000 Invisible, com até 50.000 puffs. Sabor: Menthol.",
+    "descricao": "Pod descartável Oxbar 50.000 Invisible, com até 50.000 puffs. Sabor: Melancia gelada.",
     "ativo": true
   },
   {
@@ -1195,7 +1195,7 @@
     "preco": 149.9,
     "estoque": 4,
     "imagem": "/img/produtos/oxbar-50-000-invisible-uva-gelada.jpg",
-    "descricao": "Pod descartável Oxbar 50.000 Invisible, com até 50.000 puffs. Sabor: Uva gelada.",
+    "descricao": "Pod descartável Oxbar 50.000 Invisible, com até 50.000 puffs. Sabor: Melancia gelada.",
     "ativo": true
   },
   {
@@ -1206,7 +1206,7 @@
     "preco": 149.9,
     "estoque": 3,
     "imagem": "/img/produtos/blvk-45-000-menthol.jpg",
-    "descricao": "Blvk com até 45.000 puffs.",
+    "descricao": "Pod descartável Blvk 45.000, com até 45.000 puffs. Sabor: Menthol.",
     "ativo": true
   },
   {
@@ -1228,7 +1228,7 @@
     "preco": 112.9,
     "estoque": 3,
     "imagem": "/img/produtos/blvk-13-000-mini-bar-maca-com-uva.jpg",
-    "descricao": "Pod descartável Blvk 13.000 mini bar, com até 13.000 puffs. Sabor: Maçã com uva.",
+    "descricao": "Pod descartável Blvk 13.000 mini bar, com até 13.000 puffs. Sabor: Cereja com uva.",
     "ativo": true
   },
   {
@@ -1239,7 +1239,150 @@
     "preco": 112.9,
     "estoque": 4,
     "imagem": "/img/produtos/blvk-13-000-mini-bar-maca-verde.jpg",
-    "descricao": "Pod descartável Blvk 13.000 mini bar, com até 13.000 puffs. Sabor: Maçã Verde.",
+    "descricao": "Pod descartável Blvk 13.000 mini bar, com até 13.000 puffs. Sabor: Cereja com uva.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-bluerraz-bublegum",
+    "nome": "Life pod 40.000 - Bluerraz bublegum",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 8,
+    "imagem": "/img/produtos/life-pod-40-000-bluerraz-bublegum.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Bluerraz bublegum.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-cereja-com-melancia",
+    "nome": "Life pod 40.000 - Cereja com melancia",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 2,
+    "imagem": "/img/produtos/life-pod-40-000-cereja-com-melancia.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Cereja com melancia.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-chiclete-de-banana",
+    "nome": "Life pod 40.000 - Chiclete de banana",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 3,
+    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-banana.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Chiclete de banana.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-chiclete-de-cereja",
+    "nome": "Life pod 40.000 - Chiclete de cereja",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 3,
+    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-cereja.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Chiclete de cereja.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-chiclete-de-melancia",
+    "nome": "Life pod 40.000 - Chiclete de melancia",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 4,
+    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-melancia.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Chiclete de melancia.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-chiclete-de-morango",
+    "nome": "Life pod 40.000 - Chiclete de morango",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 4,
+    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-morango.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Chiclete de morango.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-energetico-monster",
+    "nome": "Life pod 40.000 - Energético monster",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 6,
+    "imagem": "/img/produtos/life-pod-40-000-energetico-monster.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Energético monster.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-halls-de-amora-refrescante",
+    "nome": "Life pod 40.000 - Halls de amora refrescante",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 2,
+    "imagem": "/img/produtos/life-pod-40-000-halls-de-amora-refrescante.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Halls de amora refrescante.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-maracuja-com-manga",
+    "nome": "Life pod 40.000 - Maracujá com manga",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 3,
+    "imagem": "/img/produtos/life-pod-40-000-maracuja-com-manga.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Maracujá com manga.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-melao",
+    "nome": "Life pod 40.000 - Melão",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 4,
+    "imagem": "/img/produtos/life-pod-40-000-melao.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Melão.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-menta-gelada-spearmint",
+    "nome": "Life pod 40.000 - Menta gelada (spearmint)",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 135.0,
+    "estoque": 7,
+    "imagem": "/img/produtos/life-pod-40-000-menta-gelada-spearmint.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Menta gelada (spearmint).",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-uva-gelada",
+    "nome": "Life pod 40.000 - Uva gelada",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 11,
+    "imagem": "/img/produtos/life-pod-40-000-uva-gelada.jpg",
+    "descricao": "Pod descartável Life pod 40.000, com até 40.000 puffs. Sabor: Uva gelada.",
+    "ativo": true
+  },
+  {
+    "id": "life-pod-40-000-preto-love-66-melancia-com-melao-e-menthol",
+    "nome": "Life pod 40.000 preto - Love 66 (Melancia com melão e menthol)",
+    "marca": "LIFEPOD",
+    "preco_de": 159.9,
+    "preco": 137.9,
+    "estoque": 3,
+    "imagem": "/img/produtos/life-pod-40-000-preto-love-66-melancia-com-melao-e-menthol.jpg",
+    "descricao": "Pod descartável Life pod 40.000 preto, com até 40.000 puffs. Sabor: Love 66 (Melancia com melão e menthol).",
     "ativo": true
   },
   {
@@ -1316,7 +1459,7 @@
     "preco": 127.9,
     "estoque": 2,
     "imagem": "/img/produtos/lost-mary-35-000-dura-menthol.jpg",
-    "descricao": "Pod descartável Lost Mary 35.000 Dura, com até 35.000 puffs. Sabor: Menthol.",
+    "descricao": "Pod descartável Lost Mary 35.000 Dura, com até 35.000 puffs. Sabor: Maçã verde gelada.",
     "ativo": true
   },
   {
@@ -2175,72 +2318,6 @@
     "estoque": 2,
     "imagem": "/img/produtos/dojo-40-000-white-gummy-bala-de-abacaxi-tropical.jpg",
     "descricao": "Pod descartável Dojo 40.000, com até 40.000 puffs. Sabor: White gummy (Bala de abacaxi tropical).",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-bluerraz-bublegum",
-    "nome": "Life pod 40.000 - Bluerraz bublegum",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 8,
-    "imagem": "/img/produtos/life-pod-40-000-bluerraz-bublegum.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-cereja-com-melancia",
-    "nome": "Life pod 40.000 - Cereja com melancia",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 2,
-    "imagem": "/img/produtos/life-pod-40-000-cereja-com-melancia.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-chiclete-de-banana",
-    "nome": "Life pod 40.000 - Chiclete de banana",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 3,
-    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-banana.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-chiclete-de-cereja",
-    "nome": "Life pod 40.000 - Chiclete de cereja",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 3,
-    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-cereja.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-chiclete-de-melancia",
-    "nome": "Life pod 40.000 - Chiclete de melancia",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 4,
-    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-melancia.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
-    "ativo": true
-  },
-  {
-    "id": "life-pod-40-000-chiclete-de-morango",
-    "nome": "Life pod 40.000 - Chiclete de morango",
-    "marca": "LIFEPOD",
-    "preco_de": 159.9,
-    "preco": 137.9,
-    "estoque": 4,
-    "imagem": "/img/produtos/life-pod-40-000-chiclete-de-morango.jpg",
-    "descricao": "Life Pod com até 40.000 puffs.",
     "ativo": true
   }
 ]
