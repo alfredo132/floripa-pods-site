@@ -49,7 +49,6 @@
     const marcas = ['TODOS', ...new Set([...CATEGORIAS.filter((c) => temProduto.has(c)), ...temProduto])];
     const html = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual && !busca}">${m === 'TODOS' ? 'INÍCIO' : esc(m)}</button>`).join('');
     $('#marcas').innerHTML = html;
-    $('#marcas-lado').innerHTML = html;
     setas();
   }
 
@@ -78,6 +77,7 @@
     }[ordem];
     if (ord) lista.sort(ord);
     if (ordem === 'recentes') lista.reverse();
+    $('#titulo-cat').textContent = termos.length ? `Busca: "${busca}" (${lista.length})` : (marcaAtual === 'TODOS' ? 'Todos os produtos' : marcaAtual);
     $('#vazio').hidden = lista.length > 0;
     $('#vazio').textContent = termos.length ? 'Nenhum produto encontrado para essa busca.' : 'Nenhum produto disponível nesta categoria no momento.';
     $('#produtos').innerHTML = lista.map((p) => {
@@ -348,7 +348,7 @@
     try {
       config = await api('/api/config');
       document.title = config.loja;
-      for (const id of ['#faixa-taxa', '#hero-taxa']) $(id).textContent = brl(config.taxa_entrega);
+      for (const id of ['#entrega-taxa']) $(id).textContent = brl(config.taxa_entrega);
       if (config.aviso) {
         $('#aviso-texto').textContent = config.aviso;
         if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;
