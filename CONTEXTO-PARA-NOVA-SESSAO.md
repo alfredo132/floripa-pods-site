@@ -44,6 +44,8 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 - O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
 
 ## Situação atual (no ar)
+- Atualização automática instalada na VPS em 19/12/2026 (cron /etc/cron.d/loja-atualizar, a cada 5 min; log em /var/log/loja-atualizar.log). Antes disso ela não estava instalada.
+- Google Search Console: verificado (arquivo public/googlef887617430e28ef0.html, NÃO apagar), sitemap.xml enviado e indexação pedida em 19/12/2026.
 - Site no ar em **https://floripapodss.com** (domínio .com na Hostinger, privacidade WHOIS). VPS Hostinger KVM 2, Campinas, Ubuntu 24.04, IP **189.12.84.133**.
 - Código em `/opt/loja`, dados em `/var/lib/loja`, `.env` em `/opt/loja/.env` (só na VPS). Atualização automática a cada 5 min a partir da `main` (cron `/etc/cron.d/loja-atualizar`).
 - SyncPay: chave guardada, webhook cadastrado, **SYNCPAY_MODE=producao** (pagamentos reais ligados).
