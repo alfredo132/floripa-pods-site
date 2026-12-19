@@ -9,7 +9,7 @@
   let marcaAtual = 'TODOS';
   // Ordem das categorias no menu. Só aparecem as que têm produto à venda no site.
   const CATEGORIAS = ['ELFBAR', 'IGNITE', 'OXBAR', 'BLVK', 'LIFEPOD', 'BLACKSHEEP', 'LOST MARY', 'BLVK LIQUIDO', 'IGNITE LIQUIDOS',
-    'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY'];
+    'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY', 'DOJO', 'OUTROS'];
   let carrinho = carregar('carrinho', []);
   let produtoAberto = null;
   let qtdModal = 1;
@@ -36,6 +36,7 @@
   // ---------- catálogo ----------
   function textoDisp(p) {
     if (p.disponivel <= 0) return ['Esgotado', 'esgotado'];
+    if (p.disponivel === 1) return ['Última unidade', 'pouco'];
     if (p.disponivel <= 3) return [`Últimas ${p.disponivel} unidades`, 'pouco'];
     return [`Disponível: ${p.disponivel}`, ''];
   }

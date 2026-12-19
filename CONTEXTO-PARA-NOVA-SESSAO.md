@@ -29,20 +29,15 @@ O site está no ZIP `floripa-pods-site.zip`:
 - **Testes**: `npm test` roda 9 testes, todos passando.
 - Documentação da SyncPay: https://docs.syncpayments.com.br/llms.txt
 
-## Catálogo (25 produtos confirmados pelo usuário)
-Os produtos estão em `data/products.json` e as fotos em `public/img/produtos/`:
+## Catálogo (204 produtos, em data/products.json)
 
-| Linha | Sabores | Preço |
-|---|---|---|
-| Elfbar 15.000 | 6 | R$ 99,90 |
-| Ignite 15.000 | 6 | R$ 114,90 |
-| Oxbar 100.000 | 6 | R$ 179,90 |
-| Blvk 45.000 Menthol | 1 | R$ 149,90 |
-| Life Pod 40.000 | 6 | R$ 137,90 |
+Importado das páginas de categoria da loja antiga (exportadas pelo usuário), com nome, preço "de", preço "por", estoque e foto de cada produto:
+ELFBAR 40, IGNITE 48, OXBAR 21, BLVK 4, LIFEPOD 6, BLACKSHEEP 4, LOST MARY 5, BLVK LIQUIDO 18, IGNITE LIQUIDOS 7,
+MR FREEZE LIQUIDOS 10, ZOMO LIQUIDOS 10, RECARREGÁVEIS 6, SMOKE SPACEMAN 1, DINNER LADY 14, DOJO 10.
 
-O estoque de cada um veio da loja na Kyte e foi conferido sem divergências.
-
-**Pendente:** as descrições de Oxbar, Blvk e Life Pod são só "até X puffs". O usuário pode mandar textos melhores.
+Pendente: a categoria LIFEPOD não foi exportada (só os 6 da página inicial) e a categoria "Outros" ainda não veio.
+O menu de categorias (public/app.js, CATEGORIAS) mostra só as que têm produto à venda.
+Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@gmail.com. A loja não usa mais WhatsApp.
 
 ## Decisões importantes
 - **VPS em vez de Vercel/Netlify:** a SyncPay só aceita chamadas de **IPs autorizados**, e plataformas serverless trocam de IP.

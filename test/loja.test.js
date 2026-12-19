@@ -49,9 +49,10 @@ test('assinatura do webhook: válida, adulterada e expirada', () => {
   assert.equal(verifySignature(corpo, assinar(corpo, undefined, 'outro'), 'segredo-de-teste'), false);
 });
 
-test('lista os 25 produtos com estoque', async () => {
+test('lista todos os produtos à venda', async () => {
   const lista = await (await fetch(`${base}/api/produtos`)).json();
-  assert.equal(lista.length, 25);
+  assert.equal(lista.length, JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'products.json'), 'utf8')).filter((p) => p.ativo !== false).length);
+  assert.ok(lista.length > 100);
   assert.ok(lista.every((p) => p.preco > 0 && p.disponivel >= 0 && p.imagem));
 });
 
