@@ -40,7 +40,7 @@
     if (p.disponivel <= 3) return [`Últimas ${p.disponivel} unidades`, 'pouco'];
     return [`Disponível: ${p.disponivel}`, ''];
   }
-  const desconto = (p) => (p.preco_de && p.preco_de > p.preco ? Math.round((1 - p.preco / p.preco_de) * 100) : 0);
+  const desconto = (p) => (p.preco_de && p.preco_de > p.preco ? Math.floor((1 - p.preco / p.preco_de) * 100 + 1e-9) : 0);
 
   function renderMarcas() {
     const temProduto = new Set(produtos.map((p) => p.marca));
