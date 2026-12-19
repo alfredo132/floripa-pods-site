@@ -301,3 +301,9 @@ main { max-width: 1400px; padding-top: 16px; }
 .campos-pix .menor { margin: 0; }
 .gratis { color: var(--verde-texto); }
 #form-checkout > label.check { display: flex; color: var(--texto); }
+
+/* Botão + não seleciona texto nem destaca o card ao clicar */
+.btn-mais, .toast, .barra-btn, .marcas button { user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.card, .card * { -webkit-tap-highlight-color: transparent; }
+.card:hover { border-color: var(--borda); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+.toast { pointer-events: none; }

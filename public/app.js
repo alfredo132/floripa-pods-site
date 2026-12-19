@@ -284,6 +284,8 @@
   }
 
   // ---------- eventos ----------
+  // Cliques rápidos no + não selecionam o texto do produto ao lado.
+  document.addEventListener('mousedown', (e) => { if (e.detail > 1 && e.target.closest('.btn-mais, .barra-btn, .marcas button')) e.preventDefault(); });
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, a');
     if (!t) return;
