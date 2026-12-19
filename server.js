@@ -372,7 +372,7 @@ function serveFile(res, file, noCache = false) {
     const ext = path.extname(file).toLowerCase();
     send(res, 200, data, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': noCache || ext === '.html' ? 'no-cache' : 'public, max-age=86400',
+      'Cache-Control': noCache || ['.html', '.js', '.css'].includes(ext) ? 'no-cache' : 'public, max-age=86400',
     });
   });
 }
