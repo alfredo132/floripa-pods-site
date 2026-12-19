@@ -968,6 +968,28 @@
     "ativo": true
   },
   {
+    "id": "ignite-30-000-abacaxi-com-manga",
+    "nome": "Ignite 30.000 - Abacaxi com manga",
+    "marca": "IGNITE",
+    "preco_de": 159.9,
+    "preco": 144.9,
+    "estoque": 10,
+    "imagem": "/img/produtos/ignite-30-000-abacaxi-com-manga.jpg",
+    "descricao": "Pod descartável Ignite 30.000, com até 30.000 puffs. Sabor: Abacaxi com manga.",
+    "ativo": true
+  },
+  {
+    "id": "ignite-30-000-abacaxi-kiwi-pitaya",
+    "nome": "Ignite 30.000 - Abacaxi kiwi pitaya",
+    "marca": "IGNITE",
+    "preco_de": 159.9,
+    "preco": 144.9,
+    "estoque": 2,
+    "imagem": "/img/produtos/ignite-30-000-abacaxi-kiwi-pitaya.jpg",
+    "descricao": "Pod descartável Ignite 30.000, com até 30.000 puffs. Sabor: Abacaxi kiwi pitaya.",
+    "ativo": true
+  },
+  {
     "id": "oxbar-100-000-abacaxi-gelado",
     "nome": "Oxbar 100.000 - Abacaxi gelado",
     "marca": "OXBAR",

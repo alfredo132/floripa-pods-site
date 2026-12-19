@@ -29,13 +29,12 @@ O site está no ZIP `floripa-pods-site.zip`:
 - **Testes**: `npm test` roda 9 testes, todos passando.
 - Documentação da SyncPay: https://docs.syncpayments.com.br/llms.txt
 
-## Catálogo (211 produtos, em data/products.json)
+## Catálogo (213 produtos, em data/products.json)
 
 Importado das páginas de categoria da loja antiga (exportadas pelo usuário), com nome, preço "de", preço "por", estoque e foto de cada produto:
-ELFBAR 40, IGNITE 48, OXBAR 21, BLVK 4, LIFEPOD 13, BLACKSHEEP 4, LOST MARY 5, BLVK LIQUIDO 18, IGNITE LIQUIDOS 7,
+ELFBAR 40, IGNITE 50 (inclui os 2 da categoria "Outros"), OXBAR 21, BLVK 4, LIFEPOD 13, BLACKSHEEP 4, LOST MARY 5, BLVK LIQUIDO 18, IGNITE LIQUIDOS 7,
 MR FREEZE LIQUIDOS 10, ZOMO LIQUIDOS 10, RECARREGÁVEIS 6, SMOKE SPACEMAN 1, DINNER LADY 14, DOJO 10.
 
-Pendente: a categoria "Outros" ainda não veio.
 O menu de categorias (public/app.js, CATEGORIAS) mostra só as que têm produto à venda.
 Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@gmail.com. A loja não usa mais WhatsApp.
 
