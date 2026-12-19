@@ -47,7 +47,10 @@ const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.webp': 'image/webp',
+  '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8',
 };
+const SITE_URL = (process.env.LOJA_URL || 'https://floripapodss.com').replace(/\/+$/, '');
+const escHtml = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function send(res, status, body, headers = {}) {
   res.writeHead(status, {
@@ -378,7 +381,28 @@ function serveFile(res, file, noCache = false) {
     });
   });
 }
+// Página inicial com a lista de produtos já no HTML, para o Google ler sem precisar rodar o JavaScript.
+function servirInicio(res) {
+  fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8', (err, html) => {
+    if (err) return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
+    const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const itens = store.listProducts().filter((p) => p.ativo !== false)
+      .map((p) => `<li>${escHtml(p.nome)}: ${brl(p.preco)}</li>`).join('');
+    const lista = `<section id="produtos" class="grade" aria-live="polite"><ul class="ssr-lista">${itens}</ul></section>`;
+    const final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
+    send(res, 200, final, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+  });
+}
+
 function serveStatic(res, pathname) {
+  if (pathname === '/' || pathname === '/index.html') return servirInicio(res);
+  if (pathname === '/robots.txt') {
+    return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, { 'Content-Type': MIME['.txt'] });
+  }
+  if (pathname === '/sitemap.xml') {
+    const hoje = new Date().toISOString().slice(0, 10);
+    return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc><lastmod>${hoje}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>\n`, { 'Content-Type': MIME['.xml'] });
+  }
   const rel = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
   if (!file.startsWith(PUBLIC_DIR + path.sep) || path.basename(file) === 'admin.html') {

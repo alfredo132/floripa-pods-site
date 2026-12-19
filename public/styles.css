@@ -312,3 +312,5 @@ main { max-width: 1400px; padding-top: 16px; }
 .pix-seguro svg { flex: none; margin-top: 1px; }
 .pix-seguro p { margin: 0; }
 .pix-seguro a { color: inherit; font-weight: 700; }
+
+.ssr-lista { grid-column: 1 / -1; margin: 0; padding-left: 18px; color: var(--suave); font-size: 14px; columns: 2; }
