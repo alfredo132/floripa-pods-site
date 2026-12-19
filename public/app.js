@@ -7,7 +7,7 @@
   let config = { taxa_entrega: 10 };
   let produtos = [];
   let marcaAtual = 'TODOS';
-  // Categorias que aparecem no menu, nesta ordem. Uma categoria sem produto mostra o aviso de "nenhum produto".
+  // Ordem das categorias no menu. Só aparecem as que têm produto à venda no site.
   const CATEGORIAS = ['ELFBAR', 'IGNITE', 'OXBAR', 'BLVK', 'LIFEPOD', 'BLACKSHEEP', 'LOST MARY', 'BLVK LIQUIDO', 'IGNITE LIQUIDOS',
     'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY'];
   let carrinho = carregar('carrinho', []);
@@ -42,7 +42,8 @@
   const desconto = (p) => (p.preco_de && p.preco_de > p.preco ? Math.round((1 - p.preco / p.preco_de) * 100) : 0);
 
   function renderMarcas() {
-    const marcas = ['TODOS', ...new Set([...CATEGORIAS, ...produtos.map((p) => p.marca)])];
+    const temProduto = new Set(produtos.map((p) => p.marca));
+    const marcas = ['TODOS', ...new Set([...CATEGORIAS.filter((c) => temProduto.has(c)), ...temProduto])];
     $('#marcas').innerHTML = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual}">${m === 'TODOS' ? 'INÍCIO' : esc(m)}</button>`).join('');
   }
 
