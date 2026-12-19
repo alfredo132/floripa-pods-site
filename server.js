@@ -352,11 +352,21 @@ function serveStatic(res, pathname) {
 }
 
 // ---------- roteamento ----------
+// Site desativado: se existir o arquivo SITE-DESATIVADO na pasta do projeto, a loja sai do ar
+// para os clientes. O painel /admin e o webhook da SyncPay continuam funcionando.
+const ARQUIVO_DESATIVADO = path.join(__dirname, 'SITE-DESATIVADO');
+const PAGINA_FORA_DO_AR = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Site fora do ar</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f6f5;color:#111;text-align:center;padding:24px}h1{font-size:24px;margin:0 0 8px}p{margin:0;color:#555}</style></head><body><div><h1>Site fora do ar</h1><p>Esta loja não está disponível no momento.</p></div></body></html>`;
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname.startsWith('/api/admin/')) {
       return await rotasAdmin(req, res, url);
+    }
+    if (url.pathname === '/webhook/syncpay' && req.method === 'POST') return await webhook(req, res);
+    if (fs.existsSync(ARQUIVO_DESATIVADO)) {
+      res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' });
+      return res.end(req.method === 'HEAD' ? undefined : PAGINA_FORA_DO_AR);
     }
     if (url.pathname === '/api/config' && req.method === 'GET') return json(res, 200, CONFIG_PUBLICA);
     if (url.pathname === '/api/produtos' && req.method === 'GET') {
@@ -365,7 +375,6 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/pedidos' && req.method === 'POST') return await criarPedido(req, res);
     const m = url.pathname.match(/^\/api\/pedidos\/([\w-]{36})$/);
     if (m && req.method === 'GET') return await verPedido(req, res, m[1]);
-    if (url.pathname === '/webhook/syncpay' && req.method === 'POST') return await webhook(req, res);
     if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(res, url.pathname);
     return json(res, 405, { erro: 'Método não permitido' });
   } catch (err) {

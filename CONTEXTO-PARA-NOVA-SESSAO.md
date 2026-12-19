@@ -43,7 +43,14 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 - A chave da SyncPay **nunca** vai para o chat nem para o navegador. Ela fica só no `.env` da VPS.
 - O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
 
-## Próximos passos (detalhados em LEIA-ME.md)
+## ⚠️ Pedido permanente do dono: "desative o site de Floripa"
+Quando o usuário disser **"desative o site de Floripa"** (ou parecido), ele quer o site **fora do ar** para os clientes.
+- Como fazer: criar o arquivo vazio `SITE-DESATIVADO` na raiz do repositório, commitar e dar push na `main`.
+  A VPS tem atualização automática (cron a cada 5 min, `scripts/atualizacao-automatica.sh`), então em até 5 minutos todas as páginas passam a mostrar "Site fora do ar" (HTTP 503).
+  O painel `/admin` e o webhook da SyncPay continuam funcionando (pedidos já pagos ainda são confirmados).
+- Para reativar: apagar o arquivo `SITE-DESATIVADO`, commitar e dar push.
+- Desligar ou cancelar a VPS (Hostinger) e o domínio só o próprio usuário pode fazer, no painel deles. Lembrar disso se ele quiser parar de pagar.
+ (detalhados em LEIA-ME.md)
 1. Contratar a VPS (ex.: Hostinger KVM 1, Ubuntu 24.04) e o domínio (Registro.br).
 2. Apontar o DNS (registros A `@` e `www`) para o IP da VPS.
 3. SyncPay: cadastrar o IP da VPS em **IPs Autorizados** e criar a chave com permissão **Venda**.
