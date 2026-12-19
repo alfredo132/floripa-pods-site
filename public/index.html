@@ -166,7 +166,7 @@
           <input type="radio" name="pagamento" value="pix" checked>
           <span class="pag-corpo">
             <span class="pag-nome"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.5 4.2 4.2-4.2 4.2-4.2-4.2zM12 13.1l4.2 4.2-4.2 4.2-4.2-4.2zM6.7 7.8l4.2 4.2-4.2 4.2-4.2-4.2zM17.3 7.8l4.2 4.2-4.2 4.2-4.2-4.2z"/></svg>Pix</span>
-            <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong></span>
+            <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong> Pagamento processado pela SyncPay.</span>
           </span>
         </label>
         <label class="pag-op">
@@ -205,6 +205,10 @@
       <p class="total-pix">Total: <strong id="pix-total"></strong></p>
       <textarea id="pix-code" readonly rows="3" aria-label="Pix copia e cola"></textarea>
       <button id="pix-copiar" class="btn-principal largo">Copiar código Pix</button>
+      <div class="pix-seguro">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10v-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p><strong>Pagamento seguro pela SyncPay.</strong> No app do seu banco, o recebedor aparece como <strong id="pix-recebedor">a SyncPay ou a empresa intermediadora</strong>, que processa nossos pagamentos. Confira o valor de <strong id="pix-valor-conf"></strong> antes de confirmar. Dúvidas? Ligue <a href="tel:+5548998714815">(48) 99871-4815</a>.</p>
+      </div>
       <p class="status-linha"><span class="pulso"></span> Aguardando a confirmação do pagamento…</p>
       <p class="menor">Esta tela atualiza sozinha quando o pagamento for aprovado.</p>
       <p id="pix-simulado" class="aviso-sim" hidden>Modo de teste: nenhum pagamento real é feito. Use o painel para simular o pagamento.</p>

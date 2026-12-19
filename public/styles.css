@@ -307,3 +307,8 @@ main { max-width: 1400px; padding-top: 16px; }
 .card, .card * { -webkit-tap-highlight-color: transparent; }
 .card:hover { border-color: var(--borda); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .toast { pointer-events: none; }
+
+.pix-seguro { display: flex; gap: 10px; align-items: flex-start; text-align: left; margin-top: 12px; padding: 12px 14px; background: #eefaf1; border: 1px solid #bfe8cb; border-radius: 12px; color: #14532d; font-size: 14px; line-height: 1.45; }
+.pix-seguro svg { flex: none; margin-top: 1px; }
+.pix-seguro p { margin: 0; }
+.pix-seguro a { color: inherit; font-weight: 700; }

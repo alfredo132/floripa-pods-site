@@ -268,6 +268,8 @@
       $('#pix-qr').src = pedido.qr_code;
       $('#pix-code').value = pedido.pix_code;
       $('#pix-total').textContent = brl(pedido.total);
+      $('#pix-valor-conf').textContent = brl(pedido.total);
+      if (config.pix_recebedor) $('#pix-recebedor').textContent = `"${config.pix_recebedor}"`;
     } else if (pedido.status !== 'completed') {
       $('#pix-falhou-texto').textContent = `Status do pagamento: ${pedido.status_texto}. Se você pagou, fale com a gente.`;
     }

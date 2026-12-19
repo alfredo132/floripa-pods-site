@@ -23,6 +23,8 @@ const CONFIG_PUBLICA = {
   taxa_entrega: TAXA_ENTREGA,
   taxa_cartao: TAXA_CARTAO,
   aviso_titulo: process.env.LOJA_AVISO_TITULO || 'AVISO DE FÉRIAS',
+  // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
+  pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
   aviso: process.env.LOJA_AVISO ?? 'Dia 25 de dezembro ao dia 07 de janeiro estaremos de férias, façam seus pedidos antes para não ficar sem Pod no final do ano!',
   simulado: syncpay.isSimulated(),
 };
