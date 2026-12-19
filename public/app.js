@@ -7,6 +7,9 @@
   let config = { taxa_entrega: 10 };
   let produtos = [];
   let marcaAtual = 'TODOS';
+  // Categorias que aparecem no menu, nesta ordem. Uma categoria sem produto mostra o aviso de "nenhum produto".
+  const CATEGORIAS = ['ELFBAR', 'IGNITE', 'OXBAR', 'BLVK', 'LIFEPOD', 'BLACKSHEEP', 'LOST MARY', 'BLVK LIQUIDO', 'IGNITE LIQUIDOS',
+    'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY'];
   let carrinho = carregar('carrinho', []);
   let produtoAberto = null;
   let qtdModal = 1;
@@ -39,8 +42,8 @@
   const desconto = (p) => (p.preco_de && p.preco_de > p.preco ? Math.round((1 - p.preco / p.preco_de) * 100) : 0);
 
   function renderMarcas() {
-    const marcas = ['TODOS', ...new Set(produtos.map((p) => p.marca))];
-    $('#marcas').innerHTML = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual}">${m === 'TODOS' ? 'Todos' : esc(m)}</button>`).join('');
+    const marcas = ['TODOS', ...new Set([...CATEGORIAS, ...produtos.map((p) => p.marca)])];
+    $('#marcas').innerHTML = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual}">${m === 'TODOS' ? 'INÍCIO' : esc(m)}</button>`).join('');
   }
 
   function renderProdutos() {
@@ -223,7 +226,11 @@
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, a');
     if (!t) return;
-    if (t.dataset.marca) { marcaAtual = t.dataset.marca; renderMarcas(); renderProdutos(); }
+    if (t.dataset.marca) {
+      marcaAtual = t.dataset.marca; renderMarcas(); renderProdutos();
+      const topo = $('#vitrine').getBoundingClientRect().top;
+      if (topo < 0) $('#vitrine').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }
     if (t.dataset.ver) abrirProduto(t.dataset.ver);
     if (t.dataset.add) adicionar(t.dataset.add);
     if (t.dataset.remover) { carrinho = carrinho.filter((i) => i.id !== t.dataset.remover); salvarCarrinho(); renderCarrinho(); }

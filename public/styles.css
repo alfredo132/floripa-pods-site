@@ -51,6 +51,17 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
 .marcas button:hover { border-color: var(--verde-escuro); color: var(--texto); }
 .marcas button[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #04140a; }
 
+.categorias h2 { display: none; }
+.vitrine { scroll-margin-top: 80px; }
+@media (min-width: 900px) {
+  .loja { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .categorias { position: sticky; top: 84px; background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 18px 12px; max-height: calc(100vh - 100px); overflow-y: auto; }
+  .categorias h2 { display: block; margin: 0 0 10px 10px; font-size: 14px; letter-spacing: .4px; }
+  .categorias .marcas { flex-direction: column; gap: 2px; overflow: visible; padding: 0; }
+  .categorias .marcas button { text-align: left; border: 0; border-radius: 8px; padding: 9px 12px; background: none; color: var(--texto); font-weight: 500; }
+  .categorias .marcas button:hover { background: var(--painel-2); }
+  .categorias .marcas button[aria-pressed="true"] { background: var(--texto); color: #fff; font-weight: 700; }
+}
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
 .card { background: var(--painel); box-shadow: 0 1px 3px rgba(0,0,0,.06); border: 1px solid var(--borda); border-radius: var(--raio); overflow: hidden; display: flex; flex-direction: column; transition: border-color .15s, transform .15s; }
 .card:hover { border-color: var(--verde-escuro); transform: translateY(-2px); }
