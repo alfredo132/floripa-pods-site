@@ -1,0 +1,136 @@
+// Testes de ponta a ponta com o servidor real, num diretório de dados temporário.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loja-'));
+fs.copyFileSync(path.join(__dirname, '..', 'data', 'products.json'), path.join(tmp, 'products.json'));
+process.env.DATA_DIR = tmp;
+process.env.SYNCPAY_MODE = 'simulado';
+process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
+process.env.ADMIN_PASSWORD = 'senha-teste';
+
+const { server, cpfValido } = require('../server');
+const { verifySignature } = require('../lib/syncpay');
+const store = require('../lib/store');
+
+let base;
+before(async () => {
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+after(() => { server.close(); fs.rmSync(tmp, { recursive: true, force: true }); });
+
+const post = (url, body, headers = {}) => fetch(base + url, {
+  method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
+});
+const cliente = { nome: 'Cliente Teste', email: 'cliente@exemplo.com', cpf: '529.982.247-25', telefone: '(48) 99999-0000' };
+const entrega = { rua: 'Rua Teste', numero: '10', bairro: 'Centro' };
+
+function assinar(corpo, t = Math.floor(Date.now() / 1000), segredo = 'segredo-de-teste') {
+  const v1 = crypto.createHmac('sha256', segredo).update(`${t}.${corpo}`).digest('hex');
+  return `t=${t},v1=${v1}`;
+}
+
+test('CPF: aceita válido e recusa inválido', () => {
+  assert.equal(cpfValido('529.982.247-25'), true);
+  assert.equal(cpfValido('111.111.111-11'), false);
+  assert.equal(cpfValido('529.982.247-24'), false);
+});
+
+test('assinatura do webhook: válida, adulterada e expirada', () => {
+  const corpo = '{"a":1}';
+  assert.equal(verifySignature(corpo, assinar(corpo), 'segredo-de-teste'), true);
+  assert.equal(verifySignature('{"a":2}', assinar(corpo), 'segredo-de-teste'), false);
+  assert.equal(verifySignature(corpo, assinar(corpo, Math.floor(Date.now() / 1000) - 600), 'segredo-de-teste'), false);
+  assert.equal(verifySignature(corpo, assinar(corpo, undefined, 'outro'), 'segredo-de-teste'), false);
+});
+
+test('lista os 25 produtos com estoque', async () => {
+  const lista = await (await fetch(`${base}/api/produtos`)).json();
+  assert.equal(lista.length, 25);
+  assert.ok(lista.every((p) => p.preco > 0 && p.disponivel >= 0 && p.imagem));
+});
+
+test('recusa pedido sem confirmação de idade ou com CPF inválido', async () => {
+  const id = store.listProducts()[0].id;
+  let r = await post('/api/pedidos', { itens: [{ id, qtd: 1 }], cliente, entrega });
+  assert.equal(r.status, 422);
+  r = await post('/api/pedidos', { itens: [{ id, qtd: 1 }], cliente: { ...cliente, cpf: '123' }, entrega, maior_de_idade: true });
+  assert.equal(r.status, 422);
+});
+
+test('recusa quantidade acima do estoque', async () => {
+  const p = store.listProducts()[0];
+  const r = await post('/api/pedidos', { itens: [{ id: p.id, qtd: p.estoque + 1 }], cliente, entrega, maior_de_idade: true });
+  assert.equal(r.status, 409);
+});
+
+test('fluxo completo: pedido, Pix, webhook pago e baixa de estoque uma única vez', async () => {
+  const p = store.listProducts().find((x) => x.estoque >= 3);
+  const estoqueAntes = p.estoque;
+  const r = await post('/api/pedidos', { itens: [{ id: p.id, qtd: 2 }], cliente, entrega, maior_de_idade: true });
+  assert.equal(r.status, 201);
+  const pedido = await r.json();
+  assert.equal(pedido.status, 'pending');
+  assert.equal(pedido.total, Math.round((p.preco * 2 + 10) * 100) / 100);
+  assert.ok(pedido.pix_code && pedido.qr_code.startsWith('data:image/png;base64,'));
+
+  // Enquanto aguarda pagamento, as 2 unidades ficam reservadas.
+  const disp = (await (await fetch(`${base}/api/produtos`)).json()).find((x) => x.id === p.id).disponivel;
+  assert.equal(disp, estoqueAntes - 2);
+
+  const interno = store.getOrder(pedido.id);
+  const evento = JSON.stringify({
+    event: 'transaction.updated', event_id: 'evt-1', occurred_at: new Date().toISOString(), api_version: '1',
+    transaction: { reference_id: interno.transaction_id, status: 'completed', previous_status: 'pending', amount: pedido.total },
+  });
+
+  // Sem assinatura válida: recusado e nada muda.
+  let w = await post('/webhook/syncpay', evento, { 'X-SyncPay-Signature': 't=1,v1=abc' });
+  assert.equal(w.status, 401);
+  assert.equal(store.getOrder(pedido.id).status, 'pending');
+
+  w = await post('/webhook/syncpay', evento, { 'X-SyncPay-Signature': assinar(evento) });
+  assert.equal(w.status, 200);
+  const pago = await (await fetch(`${base}/api/pedidos/${pedido.id}`)).json();
+  assert.equal(pago.status, 'completed');
+  assert.equal(pago.pix_code, null);
+  assert.equal(store.getProduct(p.id).estoque, estoqueAntes - 2);
+
+  // Aviso repetido (retentativa) não baixa o estoque de novo.
+  w = await post('/webhook/syncpay', evento, { 'X-SyncPay-Signature': assinar(evento) });
+  assert.equal(w.status, 200);
+  assert.equal(store.getProduct(p.id).estoque, estoqueAntes - 2);
+
+  // Os arquivos de dados foram gravados.
+  const salvo = JSON.parse(fs.readFileSync(path.join(tmp, 'orders.json'), 'utf8'));
+  assert.equal(salvo.find((o) => o.id === pedido.id).status, 'completed');
+});
+
+test('webhook de transação desconhecida (teste da SyncPay) responde 200', async () => {
+  const corpo = JSON.stringify({ event: 'transaction.updated', event_id: 'evt-x', transaction: { reference_id: 'nao-existe', status: 'completed' } });
+  const w = await post('/webhook/syncpay', corpo, { 'X-SyncPay-Signature': assinar(corpo) });
+  assert.equal(w.status, 200);
+});
+
+test('painel exige senha e altera estoque', async () => {
+  let r = await fetch(`${base}/api/admin/dados`);
+  assert.equal(r.status, 401);
+  const auth = { Authorization: `Basic ${Buffer.from('admin:senha-teste').toString('base64')}` };
+  r = await fetch(`${base}/api/admin/dados`, { headers: auth });
+  assert.equal(r.status, 200);
+  const id = store.listProducts()[1].id;
+  r = await post(`/api/admin/produtos/${id}`, { estoque: 42 }, auth);
+  assert.equal(r.status, 200);
+  assert.equal(store.getProduct(id).estoque, 42);
+});
+
+test('não serve arquivos fora da pasta pública nem o painel sem senha', async () => {
+  assert.equal((await fetch(`${base}/..%2Fserver.js`)).status, 404);
+  assert.equal((await fetch(`${base}/admin.html`)).status, 404);
+  assert.equal((await fetch(`${base}/admin`)).status, 401);
+});

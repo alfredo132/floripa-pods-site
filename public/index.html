@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floripa Pods</title>
+  <meta name="description" content="Floripa Pods: entrega no mesmo dia em toda Florianópolis.">
+  <link rel="icon" href="/img/logo.jpg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-inner">
+      <a href="/" class="marca" aria-label="Floripa Pods, início">
+        <img src="/img/logo.jpg" alt="" width="44" height="44">
+        <span>Floripa Pods</span>
+      </a>
+      <button class="btn-carrinho" id="abrir-carrinho" aria-label="Abrir carrinho">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM5.2 4l.4 2H21l-2.2 8.2a2 2 0 0 1-1.9 1.5H8.4a2 2 0 0 1-2-1.6L4.4 4H2V2h4a1 1 0 0 1 1 .8L7.2 4Z"/></svg>
+        <span>Carrinho</span>
+        <b id="contador" class="contador" hidden>0</b>
+      </button>
+    </div>
+  </header>
+
+  <div class="faixa-entrega">
+    <strong>ENTREGADORES PRÓPRIOS:</strong> entrega no mesmo dia em toda Florianópolis por apenas <strong id="faixa-taxa">R$ 10,00</strong>
+  </div>
+
+  <main>
+    <section class="hero">
+      <h1>ENTREGA NO MESMO DIA EM TODA FLORIANÓPOLIS!</h1>
+      <p>Temos entregadores próprios rodando a cidade todos os dias. Isso nos permite levar seu pedido a qualquer bairro da Ilha ou do Continente no mesmo dia, por apenas <strong id="hero-taxa">R$ 10,00</strong>. Sem transportadora e sem espera.</p>
+    </section>
+
+    <div id="aviso" class="aviso" hidden></div>
+
+    <nav class="marcas" id="marcas" aria-label="Marcas"></nav>
+
+    <section id="produtos" class="grade" aria-live="polite"></section>
+    <p id="vazio" class="vazio" hidden>Nenhum produto disponível nesta categoria no momento.</p>
+  </main>
+
+  <footer class="rodape">
+    <img src="/img/logo.jpg" alt="" width="64" height="64">
+    <p><strong>Floripa Pods</strong>: entrega no mesmo dia em toda Florianópolis.</p>
+    <p id="rodape-whats"></p>
+    <p class="menor">Venda proibida para menores de 18 anos. Produto contém nicotina, substância que causa dependência.</p>
+  </footer>
+
+  <!-- Produto -->
+  <dialog id="dlg-produto" class="dlg">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <div class="produto-detalhe">
+      <img id="pd-img" alt="">
+      <div>
+        <p id="pd-marca" class="pd-marca"></p>
+        <h2 id="pd-nome"></h2>
+        <p class="precos"><s id="pd-de"></s> <span id="pd-preco"></span></p>
+        <p id="pd-disp" class="disp"></p>
+        <div class="qtd-linha">
+          <div class="qtd">
+            <button type="button" id="pd-menos" aria-label="Diminuir">−</button>
+            <output id="pd-qtd">1</output>
+            <button type="button" id="pd-mais" aria-label="Aumentar">+</button>
+          </div>
+          <button id="pd-add" class="btn-principal">Adicionar</button>
+        </div>
+        <div id="pd-desc" class="desc"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Carrinho -->
+  <dialog id="dlg-carrinho" class="dlg lateral">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <h2>Seu carrinho</h2>
+    <div id="carrinho-itens"></div>
+    <div class="resumo" id="carrinho-resumo"></div>
+    <button id="ir-checkout" class="btn-principal largo">Finalizar pedido</button>
+  </dialog>
+
+  <!-- Checkout -->
+  <dialog id="dlg-checkout" class="dlg">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <h2>Finalizar pedido</h2>
+    <form id="form-checkout" novalidate>
+      <fieldset>
+        <legend>Seus dados</legend>
+        <label>Nome completo<input name="nome" autocomplete="name" required></label>
+        <div class="duas">
+          <label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required></label>
+          <label>WhatsApp<input name="telefone" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999" required></label>
+        </div>
+        <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+      </fieldset>
+      <fieldset>
+        <legend>Endereço de entrega em Florianópolis</legend>
+        <div class="duas rua">
+          <label>Rua<input name="rua" autocomplete="address-line1" required></label>
+          <label>Número<input name="numero" required></label>
+        </div>
+        <div class="duas">
+          <label>Bairro<input name="bairro" required></label>
+          <label>Complemento<input name="complemento" placeholder="Apto, bloco..."></label>
+        </div>
+        <label>Ponto de referência<input name="referencia"></label>
+        <label>Observação<textarea name="observacao" rows="2" maxlength="500" placeholder="Ex.: interfone com defeito, me chamar no WhatsApp"></textarea></label>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="maior_de_idade" required> Confirmo que tenho 18 anos ou mais.</label>
+      <div class="resumo" id="checkout-resumo"></div>
+      <p id="checkout-erro" class="erro" role="alert" hidden></p>
+      <button class="btn-principal largo" id="btn-pagar">Pagar com Pix</button>
+    </form>
+  </dialog>
+
+  <!-- Pix -->
+  <dialog id="dlg-pix" class="dlg">
+    <button class="fechar" data-fechar aria-label="Fechar">×</button>
+    <div id="pix-aguardando">
+      <h2>Pague com Pix</h2>
+      <p>Abra o app do seu banco e escaneie o QR Code ou use o Pix copia e cola.</p>
+      <img id="pix-qr" class="qr" alt="QR Code do Pix">
+      <p class="total-pix">Total: <strong id="pix-total"></strong></p>
+      <textarea id="pix-code" readonly rows="3" aria-label="Pix copia e cola"></textarea>
+      <button id="pix-copiar" class="btn-principal largo">Copiar código Pix</button>
+      <p class="status-linha"><span class="pulso"></span> Aguardando a confirmação do pagamento…</p>
+      <p class="menor">Esta tela atualiza sozinha quando o pagamento for aprovado.</p>
+      <p id="pix-simulado" class="aviso-sim" hidden>Modo de teste: nenhum pagamento real é feito. Use o painel para simular o pagamento.</p>
+    </div>
+    <div id="pix-pago" hidden>
+      <div class="ok">✓</div>
+      <h2>Pagamento aprovado!</h2>
+      <p>Recebemos seu pedido. Ele sai para entrega ainda hoje e vamos te chamar no WhatsApp.</p>
+      <p class="menor">Número do pedido: <strong id="pix-pedido"></strong></p>
+      <button class="btn-principal largo" data-fechar>Voltar à loja</button>
+    </div>
+    <div id="pix-falhou" hidden>
+      <h2>Pagamento não concluído</h2>
+      <p id="pix-falhou-texto">O pagamento não foi aprovado. Você pode tentar de novo.</p>
+      <button class="btn-principal largo" data-fechar>Voltar à loja</button>
+    </div>
+  </dialog>
+
+  <!-- Idade -->
+  <dialog id="dlg-idade" class="dlg pequeno">
+    <img src="/img/logo.jpg" alt="" width="90" height="90" class="idade-logo">
+    <h2>Você tem 18 anos ou mais?</h2>
+    <p>Este site vende produtos com nicotina, proibidos para menores de 18 anos.</p>
+    <div class="botoes">
+      <button id="idade-sim" class="btn-principal">Sim, tenho 18+</button>
+      <a href="https://www.google.com" class="btn-secundario">Não</a>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>

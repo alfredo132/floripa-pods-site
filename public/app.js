@@ -1,0 +1,307 @@
+// Loja: catálogo, carrinho (guardado no navegador), checkout e acompanhamento do Pix.
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let config = { taxa_entrega: 10 };
+  let produtos = [];
+  let marcaAtual = 'TODOS';
+  let carrinho = carregar('carrinho', []);
+  let produtoAberto = null;
+  let qtdModal = 1;
+  let timerPix = null;
+
+  function carregar(k, padrao) { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } }
+  function salvarCarrinho() { localStorage.setItem('carrinho', JSON.stringify(carrinho)); atualizarContador(); }
+
+  async function api(url, opts = {}) {
+    const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(data.erro || 'Erro inesperado'), { data, status: res.status });
+    return data;
+  }
+
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => { t.hidden = true; }, 2200);
+  }
+
+  // ---------- catálogo ----------
+  function textoDisp(p) {
+    if (p.disponivel <= 0) return ['Esgotado', 'esgotado'];
+    if (p.disponivel <= 3) return [`Últimas ${p.disponivel} unidades`, 'pouco'];
+    return [`Disponível: ${p.disponivel}`, ''];
+  }
+  const desconto = (p) => (p.preco_de && p.preco_de > p.preco ? Math.round((1 - p.preco / p.preco_de) * 100) : 0);
+
+  function renderMarcas() {
+    const marcas = ['TODOS', ...new Set(produtos.map((p) => p.marca))];
+    $('#marcas').innerHTML = marcas.map((m) => `<button type="button" data-marca="${esc(m)}" aria-pressed="${m === marcaAtual}">${m === 'TODOS' ? 'Todos' : esc(m)}</button>`).join('');
+  }
+
+  function renderProdutos() {
+    const lista = produtos.filter((p) => marcaAtual === 'TODOS' || p.marca === marcaAtual);
+    $('#vazio').hidden = lista.length > 0;
+    $('#produtos').innerHTML = lista.map((p) => {
+      const [disp, cls] = textoDisp(p);
+      const d = desconto(p);
+      return `<article class="card">
+        <button class="foto" data-ver="${esc(p.id)}" aria-label="Ver ${esc(p.nome)}">
+          ${d ? `<span class="selo">-${d}%</span>` : ''}
+          <img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">
+        </button>
+        <div class="info">
+          <h3><button data-ver="${esc(p.id)}">${esc(p.nome)}</button></h3>
+          <p class="precos">${d ? `<s>${brl(p.preco_de)}</s> ` : ''}<span>${brl(p.preco)}</span></p>
+          <p class="disp ${cls}">${disp}</p>
+          <button class="btn-principal" data-add="${esc(p.id)}" ${p.disponivel <= 0 ? 'disabled' : ''}>${p.disponivel <= 0 ? 'Esgotado' : 'Adicionar'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  async function carregarProdutos() {
+    produtos = await api('/api/produtos');
+    // Ajusta o carrinho ao estoque atual.
+    carrinho = carrinho
+      .map((i) => ({ ...i, qtd: Math.min(i.qtd, produtos.find((p) => p.id === i.id)?.disponivel ?? 0) }))
+      .filter((i) => i.qtd > 0);
+    salvarCarrinho();
+    renderMarcas();
+    renderProdutos();
+  }
+
+  // ---------- carrinho ----------
+  const noCarrinho = (id) => carrinho.find((i) => i.id === id)?.qtd || 0;
+
+  function adicionar(id, qtd = 1) {
+    const p = produtos.find((x) => x.id === id);
+    if (!p) return;
+    const atual = noCarrinho(id);
+    const nova = Math.min(atual + qtd, p.disponivel);
+    if (nova <= atual) { toast(`Só temos ${p.disponivel} unidade(s) deste sabor.`); return; }
+    const item = carrinho.find((i) => i.id === id);
+    if (item) item.qtd = nova; else carrinho.push({ id, qtd: nova });
+    salvarCarrinho();
+    toast('Adicionado ao carrinho');
+  }
+
+  function atualizarContador() {
+    const n = carrinho.reduce((s, i) => s + i.qtd, 0);
+    $('#contador').textContent = n;
+    $('#contador').hidden = n === 0;
+  }
+
+  function totais() {
+    const subtotal = carrinho.reduce((s, i) => s + (produtos.find((p) => p.id === i.id)?.preco || 0) * i.qtd, 0);
+    return { subtotal, taxa: config.taxa_entrega, total: subtotal + config.taxa_entrega };
+  }
+  function resumoHtml() {
+    const t = totais();
+    return `<div><span>Subtotal</span><span>${brl(t.subtotal)}</span></div>
+      <div><span>Entrega no mesmo dia (Florianópolis)</span><span>${brl(t.taxa)}</span></div>
+      <div class="total"><span>Total</span><span>${brl(t.total)}</span></div>`;
+  }
+
+  function renderCarrinho() {
+    const box = $('#carrinho-itens');
+    if (!carrinho.length) {
+      box.innerHTML = '<p class="vazio">Seu carrinho está vazio.</p>';
+      $('#carrinho-resumo').innerHTML = '';
+      $('#ir-checkout').disabled = true;
+      return;
+    }
+    box.innerHTML = carrinho.map((i) => {
+      const p = produtos.find((x) => x.id === i.id);
+      if (!p) return '';
+      return `<div class="item">
+        <img src="${esc(p.imagem)}" alt="">
+        <div><p>${esc(p.nome)}</p><p><strong>${brl(p.preco * i.qtd)}</strong></p>
+          <button class="remover" data-remover="${esc(p.id)}">Remover</button></div>
+        <div class="qtd"><button data-menos="${esc(p.id)}" aria-label="Diminuir">−</button><output>${i.qtd}</output><button data-mais="${esc(p.id)}" aria-label="Aumentar">+</button></div>
+      </div>`;
+    }).join('');
+    $('#carrinho-resumo').innerHTML = resumoHtml();
+    $('#ir-checkout').disabled = false;
+  }
+
+  // ---------- produto ----------
+  function abrirProduto(id) {
+    const p = produtos.find((x) => x.id === id);
+    if (!p) return;
+    produtoAberto = p;
+    qtdModal = 1;
+    $('#pd-img').src = p.imagem;
+    $('#pd-img').alt = p.nome;
+    $('#pd-marca').textContent = p.marca;
+    $('#pd-nome').textContent = p.nome;
+    $('#pd-de').textContent = desconto(p) ? brl(p.preco_de) : '';
+    $('#pd-preco').textContent = brl(p.preco);
+    const [disp, cls] = textoDisp(p);
+    $('#pd-disp').textContent = disp;
+    $('#pd-disp').className = `disp ${cls}`;
+    $('#pd-desc').textContent = p.descricao || '';
+    $('#pd-qtd').textContent = 1;
+    $('#pd-add').disabled = p.disponivel <= 0;
+    $('#dlg-produto').showModal();
+  }
+
+  // ---------- checkout ----------
+  function mascaraCpf(v) {
+    return v.replace(/\D/g, '').slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  }
+  function mascaraTel(v) {
+    const d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.length <= 10) return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2');
+    return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2');
+  }
+
+  async function enviarCheckout(ev) {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    const erro = $('#checkout-erro');
+    erro.hidden = true;
+    const btn = $('#btn-pagar');
+    btn.disabled = true;
+    btn.textContent = 'Gerando Pix…';
+    try {
+      const pedido = await api('/api/pedidos', {
+        method: 'POST',
+        body: JSON.stringify({
+          itens: carrinho,
+          cliente: { nome: f.get('nome'), cpf: f.get('cpf'), telefone: f.get('telefone'), email: f.get('email') },
+          entrega: { rua: f.get('rua'), numero: f.get('numero'), bairro: f.get('bairro'), complemento: f.get('complemento'), referencia: f.get('referencia') },
+          observacao: f.get('observacao'),
+          maior_de_idade: f.get('maior_de_idade') === 'on',
+        }),
+      });
+      localStorage.setItem('ultimoPedido', pedido.id);
+      carrinho = [];
+      salvarCarrinho();
+      $('#dlg-checkout').close();
+      mostrarPix(pedido);
+    } catch (e) {
+      erro.textContent = e.message;
+      erro.hidden = false;
+      if (e.status === 409) carregarProdutos();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Pagar com Pix';
+    }
+  }
+
+  function mostrarPix(pedido) {
+    $('#pix-aguardando').hidden = pedido.status !== 'pending';
+    $('#pix-pago').hidden = pedido.status !== 'completed';
+    $('#pix-falhou').hidden = ['pending', 'completed'].includes(pedido.status);
+    $('#pix-pedido').textContent = pedido.id.slice(0, 8).toUpperCase();
+    $('#pix-simulado').hidden = !config.simulado;
+    if (pedido.status === 'pending') {
+      $('#pix-qr').src = pedido.qr_code;
+      $('#pix-code').value = pedido.pix_code;
+      $('#pix-total').textContent = brl(pedido.total);
+    } else if (pedido.status !== 'completed') {
+      $('#pix-falhou-texto').textContent = `Status do pagamento: ${pedido.status_texto}. Se você pagou, fale com a gente.`;
+    }
+    if (!$('#dlg-pix').open) $('#dlg-pix').showModal();
+    clearTimeout(timerPix);
+    if (pedido.status === 'pending') {
+      timerPix = setTimeout(async () => {
+        try { mostrarPix(await api(`/api/pedidos/${pedido.id}`)); } catch { timerPix = setTimeout(() => mostrarPix(pedido), 8000); }
+      }, 5000);
+    } else {
+      localStorage.removeItem('ultimoPedido');
+      if (pedido.status === 'completed') carregarProdutos();
+    }
+  }
+
+  // ---------- eventos ----------
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.dataset.marca) { marcaAtual = t.dataset.marca; renderMarcas(); renderProdutos(); }
+    if (t.dataset.ver) abrirProduto(t.dataset.ver);
+    if (t.dataset.add) adicionar(t.dataset.add);
+    if (t.dataset.remover) { carrinho = carrinho.filter((i) => i.id !== t.dataset.remover); salvarCarrinho(); renderCarrinho(); }
+    if (t.dataset.mais) { adicionar(t.dataset.mais); renderCarrinho(); }
+    if (t.dataset.menos) {
+      const item = carrinho.find((i) => i.id === t.dataset.menos);
+      if (item) { item.qtd -= 1; if (item.qtd <= 0) carrinho = carrinho.filter((i) => i !== item); }
+      salvarCarrinho();
+      renderCarrinho();
+    }
+    if (t.hasAttribute('data-fechar')) {
+      const dlg = t.closest('dialog');
+      dlg.close();
+      if (dlg.id === 'dlg-pix') clearTimeout(timerPix);
+    }
+  });
+
+  $('#abrir-carrinho').addEventListener('click', () => { renderCarrinho(); $('#dlg-carrinho').showModal(); });
+  $('#ir-checkout').addEventListener('click', () => {
+    $('#dlg-carrinho').close();
+    $('#checkout-resumo').innerHTML = resumoHtml();
+    $('#checkout-erro').hidden = true;
+    const salvo = carregar('dadosCliente', {});
+    const form = $('#form-checkout');
+    for (const [k, v] of Object.entries(salvo)) if (form.elements[k] && !form.elements[k].value) form.elements[k].value = v;
+    $('#dlg-checkout').showModal();
+  });
+  $('#form-checkout').addEventListener('submit', (e) => {
+    const f = new FormData(e.target);
+    const lembrar = {};
+    for (const k of ['nome', 'telefone', 'email', 'rua', 'numero', 'bairro', 'complemento', 'referencia']) lembrar[k] = f.get(k);
+    localStorage.setItem('dadosCliente', JSON.stringify(lembrar));
+    enviarCheckout(e);
+  });
+  $('#form-checkout').elements.cpf.addEventListener('input', (e) => { e.target.value = mascaraCpf(e.target.value); });
+  $('#form-checkout').elements.telefone.addEventListener('input', (e) => { e.target.value = mascaraTel(e.target.value); });
+
+  $('#pd-menos').addEventListener('click', () => { qtdModal = Math.max(1, qtdModal - 1); $('#pd-qtd').textContent = qtdModal; });
+  $('#pd-mais').addEventListener('click', () => {
+    qtdModal = Math.min(qtdModal + 1, Math.max(1, (produtoAberto?.disponivel || 1) - noCarrinho(produtoAberto?.id)));
+    $('#pd-qtd').textContent = qtdModal;
+  });
+  $('#pd-add').addEventListener('click', () => { adicionar(produtoAberto.id, qtdModal); $('#dlg-produto').close(); });
+
+  $('#pix-copiar').addEventListener('click', async () => {
+    const code = $('#pix-code').value;
+    try { await navigator.clipboard.writeText(code); } catch { $('#pix-code').select(); document.execCommand('copy'); }
+    toast('Código Pix copiado!');
+  });
+
+  // Fecha o diálogo ao clicar fora dele.
+  document.querySelectorAll('dialog:not(#dlg-idade)').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
+  $('#dlg-idade').addEventListener('cancel', (e) => e.preventDefault());
+  $('#idade-sim').addEventListener('click', () => { localStorage.setItem('maior18', '1'); $('#dlg-idade').close(); });
+
+  // ---------- início ----------
+  (async () => {
+    if (!localStorage.getItem('maior18')) $('#dlg-idade').showModal();
+    try {
+      config = await api('/api/config');
+      document.title = config.loja;
+      for (const id of ['#faixa-taxa', '#hero-taxa']) $(id).textContent = brl(config.taxa_entrega);
+      if (config.aviso) { $('#aviso').textContent = config.aviso; $('#aviso').hidden = false; }
+      if (config.whatsapp) {
+        $('#rodape-whats').innerHTML = `Dúvidas? <a href="https://wa.me/${esc(config.whatsapp)}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>`;
+      }
+      await carregarProdutos();
+    } catch {
+      $('#produtos').innerHTML = '<p class="vazio">Não foi possível carregar os produtos. Atualize a página.</p>';
+    }
+    atualizarContador();
+    // Se o cliente fechou a página antes de pagar, retoma o Pix pendente.
+    const ultimo = localStorage.getItem('ultimoPedido');
+    if (ultimo) {
+      try {
+        const p = await api(`/api/pedidos/${ultimo}`);
+        if (p.status === 'pending' || p.status === 'completed') mostrarPix(p); else localStorage.removeItem('ultimoPedido');
+      } catch { localStorage.removeItem('ultimoPedido'); }
+    }
+  })();
+})();

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Painel - Floripa Pods</title>
+  <link rel="icon" href="/img/logo.jpg">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    main { padding-top: 20px; }
+    .abas { display: flex; gap: 8px; margin-bottom: 16px; }
+    .abas button { background: var(--painel); border: 1px solid var(--borda); border-radius: 999px; padding: 8px 18px; font-weight: 700; color: var(--suave); }
+    .abas button[aria-pressed="true"] { background: var(--verde); color: #04140a; border-color: var(--verde); }
+    .filtros { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filtros label { display: flex; align-items: center; gap: 6px; color: var(--texto); }
+    .pedido { background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px 16px; margin-bottom: 12px; display: grid; gap: 8px; }
+    .pedido.pago { border-color: var(--verde-escuro); }
+    .linha { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+    .tag { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--painel-2); border: 1px solid var(--borda); }
+    .tag.completed { background: var(--verde); color: #04140a; border-color: var(--verde); }
+    .tag.pending { color: #6b5200; background: #fff8db; border-color: #f0d77a; }
+    .tag.ruim { color: var(--vermelho); border-color: #f3b4b4; background: #fff1f1; }
+    .pedido ul { margin: 0; padding-left: 18px; }
+    .pedido p { margin: 0; }
+    .alerta { color: #b26a00; font-weight: 700; }
+    select { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 8px; color: var(--texto); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+    th { color: var(--suave); font-size: 13px; font-weight: 600; }
+    td img { width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 6px; }
+    td input[type=number] { width: 90px; padding: 6px 8px; }
+    .tabela-wrap { overflow-x: auto; }
+    .btn-mini { background: var(--painel-2); border: 1px solid var(--borda); border-radius: 8px; padding: 6px 10px; font-weight: 600; }
+    .btn-mini:hover { border-color: var(--verde); }
+    .modo { margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-inner">
+      <a href="/" class="marca"><img src="/img/logo.jpg" alt="" width="40" height="40"><span>Painel</span></a>
+      <button class="btn-mini" id="atualizar">Atualizar</button>
+    </div>
+  </header>
+  <main>
+    <p id="modo" class="aviso modo" hidden></p>
+    <div class="abas">
+      <button data-aba="pedidos" aria-pressed="true">Pedidos</button>
+      <button data-aba="estoque" aria-pressed="false">Estoque e preços</button>
+    </div>
+
+    <section id="aba-pedidos">
+      <div class="filtros">
+        <label><input type="checkbox" id="so-pagos" checked> Só pedidos pagos</label>
+        <label><input type="checkbox" id="esconder-entregues"> Esconder entregues/cancelados</label>
+      </div>
+      <div id="lista-pedidos"></div>
+    </section>
+
+    <section id="aba-estoque" hidden>
+      <p class="menor">Altere o número e clique fora do campo para salvar. A coluna "Reservado" mostra o que está em pedidos aguardando pagamento.</p>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th></th><th>Produto</th><th>Estoque</th><th>Reservado</th><th>Preço</th><th>Preço "de"</th><th>À venda</th></tr></thead>
+          <tbody id="tabela-produtos"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/admin.js"></script>
+</body>
+</html>

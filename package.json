@@ -1,0 +1,19 @@
+{
+  "name": "floripa-pods-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Loja Floripa Pods com checkout Pix pela SyncPay",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test test/*.test.js",
+    "testar-syncpay": "node --env-file-if-exists=.env scripts/testar-syncpay.js",
+    "criar-webhook": "node --env-file-if-exists=.env scripts/criar-webhook.js"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

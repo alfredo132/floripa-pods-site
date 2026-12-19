@@ -1,0 +1,69 @@
+# Contexto para uma nova sessão: site da Floripa Pods
+
+Cole este arquivo (ou o ZIP do site inteiro) no início de uma nova conversa com o Claude para continuar de onde paramos.
+
+## Quem e o quê
+- Loja: **Floripa Pods** (Florianópolis). A loja é do usuário e hoje está na Kyte (`floripapodss.kyte.site`).
+- Objetivo: sair da Kyte e ter um **site próprio**, no **domínio próprio**, hospedado numa **VPS**, com pagamento **Pix pela SyncPay**.
+- O usuário confirmou que a SyncPay aceita a categoria de produto da loja.
+- Comunicação: português do Brasil, linguagem simples. O usuário não é programador: passos curtos e comandos para copiar e colar.
+
+## Estado atual (pronto e testado)
+O site está no ZIP `floripa-pods-site.zip`:
+- **Node.js 22.9+**, uma única dependência (`qrcode`). Os dados ficam em arquivos JSON na pasta `data/`.
+- **Loja** (`public/index.html`, `app.js`, `styles.css`) em **modo claro**, com o verde da marca nos botões:
+  - faixa "ENTREGADORES PRÓPRIOS";
+  - texto "Entrega no mesmo dia em toda Florianópolis";
+  - aviso de férias (configurável no `.env`);
+  - filtro por marca, carrinho e confirmação de 18 anos.
+- **Checkout**: nome, CPF (com validação), WhatsApp, e-mail, endereço em Florianópolis e taxa de entrega de **R$ 10**.
+- **Pix SyncPay** (`lib/syncpay.js`):
+  - token em `POST /api/partner/v1/auth-token` (client_id e client_secret, dura 1 hora e fica em cache);
+  - cobrança em `POST /api/partner/v1/cash-in`, que devolve `pix_code` e `identifier`;
+  - QR Code gerado pelo próprio site;
+  - webhook assinado (evento `transaction`, header `X-SyncPay-Signature` com HMAC-SHA256 de `{t}.{corpo}`);
+  - consulta de contingência em `GET /api/partner/v2/transactions/{id}`, no máximo 4 vezes.
+- **Estoque**: baixa uma única vez, quando o status chega a `completed`. Pedidos aguardando Pix reservam as unidades por 30 minutos.
+- **Painel `/admin`** (com usuário e senha): pedidos, status de entrega, estoque, preços e produto à venda ou não. No modo simulado, tem um botão "Simular pagamento".
+- **Modos**: `SYNCPAY_MODE=simulado` para testes ou `producao` para cobranças reais.
+- **Testes**: `npm test` roda 9 testes, todos passando.
+- Documentação da SyncPay: https://docs.syncpayments.com.br/llms.txt
+
+## Catálogo (25 produtos confirmados pelo usuário)
+Os produtos estão em `data/products.json` e as fotos em `public/img/produtos/`:
+
+| Linha | Sabores | Preço |
+|---|---|---|
+| Elfbar 15.000 | 6 | R$ 99,90 |
+| Ignite 15.000 | 6 | R$ 114,90 |
+| Oxbar 100.000 | 6 | R$ 179,90 |
+| Blvk 45.000 Menthol | 1 | R$ 149,90 |
+| Life Pod 40.000 | 6 | R$ 137,90 |
+
+O estoque de cada um veio da loja na Kyte e foi conferido sem divergências.
+
+**Pendente:** as descrições de Oxbar, Blvk e Life Pod são só "até X puffs". O usuário pode mandar textos melhores.
+
+## Decisões importantes
+- **VPS em vez de Vercel/Netlify:** a SyncPay só aceita chamadas de **IPs autorizados**, e plataformas serverless trocam de IP.
+- A chave da SyncPay **nunca** vai para o chat nem para o navegador. Ela fica só no `.env` da VPS.
+- O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
+
+## Próximos passos (detalhados em LEIA-ME.md)
+1. Contratar a VPS (ex.: Hostinger KVM 1, Ubuntu 24.04) e o domínio (Registro.br).
+2. Apontar o DNS (registros A `@` e `www`) para o IP da VPS.
+3. SyncPay: cadastrar o IP da VPS em **IPs Autorizados** e criar a chave com permissão **Venda**.
+4. Na VPS:
+   - instalar Node 22, nginx, certbot e pm2;
+   - enviar o ZIP e rodar `npm install --omit=dev`;
+   - criar o `.env` a partir do `.env.example`;
+   - ligar o site com `pm2`;
+   - configurar o nginx e o HTTPS com certbot.
+5. Rodar `npm run testar-syncpay` e `npm run criar-webhook -- https://DOMINIO`, colar o `SYNCPAY_WEBHOOK_SECRET` no `.env`, trocar para `SYNCPAY_MODE=producao` e rodar `pm2 restart loja`.
+6. Compra real de teste: produto a R$ 1,00 + R$ 10 de entrega. Conferir pedido pago e estoque baixando, depois reembolsar.
+7. Só então desativar a Kyte.
+
+## Outros materiais já entregues ao usuário
+- Partes dos vídeos ELFBAR 7 e IGNITE 7, divididas em arquivos de até 18 MB (pasta "Lovable").
+- Fotos dos produtos extraídas dos vídeos: 37 de ELFBAR e 61 de Ignite.
+- Textos de entrega. O escolhido foi: "ENTREGA NO MESMO DIA EM TODA FLORIANÓPOLIS! Temos entregadores próprios rodando a cidade todos os dias...".
