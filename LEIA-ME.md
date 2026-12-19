@@ -89,7 +89,7 @@ Só depois disso desative a loja antiga.
 - **Mudar a taxa de entrega ou o aviso do topo:** edite o `/opt/loja/.env` (`TAXA_ENTREGA`, `LOJA_AVISO_TITULO`, `LOJA_AVISO`; deixe `LOJA_AVISO=` vazio para esconder o aviso) e rode `pm2 restart loja`.
 - **Ver erros:** `pm2 logs loja`.
 - **Backup:** copie de vez em quando a pasta `/var/lib/loja` da VPS. Os produtos estão em `products.json` e os pedidos em `orders.json`.
-- **Atualizar o site depois de mudanças no GitHub:** `bash /opt/loja/scripts/atualizar-vps.sh`.
+- **Atualizar o site depois de mudanças no GitHub:** `bash /opt/loja/scripts/atualizar-vps.sh`. Ou ligue uma vez a atualização automática (`bash /opt/loja/scripts/atualizacao-automatica.sh`): a VPS confere o GitHub a cada 5 minutos e se atualiza sozinha. Histórico em `/var/log/loja-atualizar.log`.
 
 ## Para quem for mexer no código
 
