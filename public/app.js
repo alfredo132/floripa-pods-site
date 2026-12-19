@@ -8,6 +8,7 @@
   let produtos = [];
   let marcaAtual = 'TODOS';
   let busca = '';
+  let ordem = 'relevante';
   // Ordem das categorias no menu. Só aparecem as que têm produto à venda no site.
   const CATEGORIAS = ['ELFBAR', 'IGNITE', 'OXBAR', 'BLVK', 'LIFEPOD', 'BLACKSHEEP', 'LOST MARY', 'BLVK LIQUIDO', 'IGNITE LIQUIDOS',
     'MR FREEZE LIQUIDOS', 'ZOMO LIQUIDOS', 'RECARREGÁVEIS', 'SMOKE SPACEMAN', 'DINNER LADY', 'DOJO', 'OUTROS'];
@@ -68,6 +69,15 @@
     const lista = termos.length
       ? produtos.filter((p) => { const t = normal(p.nome + ' ' + p.marca); return termos.every((w) => t.includes(w)); })
       : produtos.filter((p) => marcaAtual === 'TODOS' || p.marca === marcaAtual);
+    const nome = (p) => normal(p.nome);
+    const ord = {
+      az: (x, y) => nome(x).localeCompare(nome(y), 'pt-BR'),
+      za: (x, y) => nome(y).localeCompare(nome(x), 'pt-BR'),
+      maior: (x, y) => y.preco - x.preco,
+      menor: (x, y) => x.preco - y.preco,
+    }[ordem];
+    if (ord) lista.sort(ord);
+    if (ordem === 'recentes') lista.reverse();
     $('#vazio').hidden = lista.length > 0;
     $('#vazio').textContent = termos.length ? 'Nenhum produto encontrado para essa busca.' : 'Nenhum produto disponível nesta categoria no momento.';
     $('#produtos').innerHTML = lista.map((p) => {
@@ -271,6 +281,11 @@
     }
   });
 
+  $('#ordem').addEventListener('change', (e) => { ordem = e.target.value; renderProdutos(); });
+  document.querySelectorAll('[data-visao]').forEach((bt) => bt.addEventListener('click', () => {
+    document.querySelectorAll('[data-visao]').forEach((o) => o.setAttribute('aria-pressed', String(o === bt)));
+    $('#produtos').classList.toggle('lista', bt.dataset.visao === 'lista');
+  }));
   $('#cat-esq').addEventListener('click', () => rolar(-1));
   $('#cat-dir').addEventListener('click', () => rolar(1));
   $('#marcas').addEventListener('scroll', setas, { passive: true });

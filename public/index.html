@@ -35,23 +35,11 @@
     </div>
   </header>
 
-  <div id="aviso" class="aviso" hidden>
-    <div class="aviso-txt">
-      <h2><svg class="aviso-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1z" fill="#ffc400" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 8h2l-.4 7h-1.2zM12 16.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z" fill="#1a1a1a"/></svg><span id="aviso-titulo">AVISO DE FÉRIAS</span><svg class="aviso-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1z" fill="#ffc400" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 8h2l-.4 7h-1.2zM12 16.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z" fill="#1a1a1a"/></svg></h2>
-      <p id="aviso-texto"></p>
-    </div>
-    <img class="aviso-logo" src="/img/logo.jpg" alt="">
-  </div>
-
   <div class="faixa-entrega">
     <strong>ENTREGADORES PRÓPRIOS:</strong> entrega no mesmo dia em toda Florianópolis por apenas <strong id="faixa-taxa">R$ 10,00</strong>
   </div>
 
   <main>
-    <section class="hero">
-      <h1>ENTREGA NO MESMO DIA EM TODA FLORIANÓPOLIS!</h1>
-      <p>Temos entregadores próprios rodando a cidade todos os dias. Isso nos permite levar seu pedido a qualquer bairro da Ilha ou do Continente no mesmo dia, por apenas <strong id="hero-taxa">R$ 10,00</strong>. Sem transportadora e sem espera.</p>
-    </section>
 
     <div class="loja">
       <aside class="lado">
@@ -76,6 +64,17 @@
         </section>
       </aside>
       <div class="coluna">
+        <div id="aviso" class="aviso" hidden>
+          <div class="aviso-txt">
+            <h2><svg class="aviso-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1z" fill="#ffc400" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 8h2l-.4 7h-1.2zM12 16.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z" fill="#1a1a1a"/></svg><span id="aviso-titulo">AVISO DE FÉRIAS</span><svg class="aviso-tri" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 1 23 21H1z" fill="#ffc400" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M11 8h2l-.4 7h-1.2zM12 16.6a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z" fill="#1a1a1a"/></svg></h2>
+            <p id="aviso-texto"></p>
+          </div>
+          <img class="aviso-logo" src="/img/logo.jpg" alt="">
+        </div>
+        <section class="hero">
+          <h1>ENTREGA NO MESMO DIA EM TODA FLORIANÓPOLIS!</h1>
+          <p>Temos entregadores próprios rodando a cidade todos os dias. Isso nos permite levar seu pedido a qualquer bairro da Ilha ou do Continente no mesmo dia, por apenas <strong id="hero-taxa">R$ 10,00</strong>. Sem transportadora e sem espera.</p>
+        </section>
       <div class="barra-cat" id="barra-cat">
         <div class="barra-linha">
           <button type="button" class="barra-btn" id="btn-busca" aria-label="Buscar produto" aria-expanded="false">
@@ -93,6 +92,24 @@
           <input type="search" id="campo-busca" placeholder="Buscar sabor ou produto (ex.: menta, ignite 50.000)" aria-label="Buscar produto" autocomplete="off">
         </div>
       </div>
+        <div class="ordem-linha">
+          <label class="ordem">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 6h16M4 12h11M4 18h6"/></svg>
+            <span class="sr">Ordenar por</span>
+            <select id="ordem">
+              <option value="relevante">Mais relevante</option>
+              <option value="az">A-Z</option>
+              <option value="za">Z-A</option>
+              <option value="maior">Maior preço</option>
+              <option value="menor">Menor preço</option>
+              <option value="recentes">Mais recentes</option>
+            </select>
+          </label>
+          <div class="visao" role="group" aria-label="Modo de exibição">
+            <button type="button" data-visao="grade" aria-pressed="true" aria-label="Ver em grade"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+            <button type="button" data-visao="lista" aria-pressed="false" aria-label="Ver em lista"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.5" fill="currentColor"/><circle cx="4.5" cy="12" r="1.5" fill="currentColor"/><circle cx="4.5" cy="18" r="1.5" fill="currentColor"/></svg></button>
+          </div>
+        </div>
       <div class="vitrine" id="vitrine">
         <section id="produtos" class="grade" aria-live="polite"></section>
         <p id="vazio" class="vazio" hidden>Nenhum produto disponível nesta categoria no momento.</p>

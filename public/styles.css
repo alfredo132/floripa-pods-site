@@ -210,3 +210,35 @@ input:focus, textarea:focus { border-color: var(--verde-escuro); outline: none; 
   .categorias .marcas button[aria-pressed="true"] { background: var(--texto); color: #fff; font-weight: 700; }
   .sobre { padding: 18px 20px; }
 }
+
+/* Aviso dentro da coluna dos produtos (como na loja antiga) */
+.coluna .aviso { border-radius: 14px; margin-top: 10px; }
+.coluna .hero { padding: 22px 8px 6px; }
+.coluna .hero h1 { font-size: clamp(20px, 3vw, 30px); }
+.coluna .hero p { font-size: 15px; }
+
+/* Ordenar e modo de exibição */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ordem-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 2px 0 14px; }
+.ordem { display: inline-flex; align-items: center; gap: 6px; color: var(--texto); }
+.ordem select { appearance: none; border: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 2px center / 18px; padding: 6px 26px 6px 2px; font: inherit; font-weight: 600; color: var(--texto); cursor: pointer; }
+.ordem select:focus-visible { outline: 2px solid var(--verde); border-radius: 6px; }
+.visao { display: flex; gap: 4px; background: var(--painel); border: 1px solid var(--borda); border-radius: 10px; padding: 3px; }
+.visao button { display: grid; place-items: center; width: 36px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--suave); }
+.visao button[aria-pressed="true"] { background: var(--painel-2); color: var(--texto); }
+
+/* Modo lista */
+.grade.lista { grid-template-columns: 1fr; gap: 10px; }
+.grade.lista .card { flex-direction: row; align-items: stretch; }
+.grade.lista .card:hover { transform: none; }
+.grade.lista .card .foto { width: 140px; flex: none; border-bottom: 0; border-right: 1px solid var(--borda); }
+.grade.lista .card .info { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "nome botao" "preco botao" "disp botao"; align-content: center; column-gap: 16px; }
+.grade.lista .card h3 { grid-area: nome; }
+.grade.lista .card .precos { grid-area: preco; }
+.grade.lista .card .disp { grid-area: disp; }
+.grade.lista .card .btn-principal { grid-area: botao; align-self: center; margin: 0; padding-inline: 26px; }
+@media (max-width: 640px) {
+  .grade.lista .card .foto { width: 110px; }
+  .grade.lista .card .info { grid-template-columns: 1fr; grid-template-areas: "nome" "preco" "disp" "botao"; }
+  .grade.lista .card .btn-principal { align-self: stretch; margin-top: 6px; }
+}
