@@ -286,7 +286,11 @@
       config = await api('/api/config');
       document.title = config.loja;
       for (const id of ['#faixa-taxa', '#hero-taxa']) $(id).textContent = brl(config.taxa_entrega);
-      if (config.aviso) { $('#aviso').textContent = config.aviso; $('#aviso').hidden = false; }
+      if (config.aviso) {
+        $('#aviso-texto').textContent = config.aviso;
+        if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;
+        $('#aviso').hidden = false;
+      }
       if (config.whatsapp) {
         $('#rodape-whats').innerHTML = `Dúvidas? <a href="https://wa.me/${esc(config.whatsapp)}" target="_blank" rel="noopener">Fale com a gente no WhatsApp</a>`;
       }
