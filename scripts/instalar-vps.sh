@@ -13,7 +13,7 @@ cd "$LOJA_DIR"
 echo
 echo "=== Instalação da loja Floripa Pods ==="
 read -rp "Domínio da loja (ex.: floripapods.com.br). Se ainda não tiver, só aperte Enter: " DOMINIO
-DOMINIO=$(echo "${DOMINIO:-}" | tr 'A-Z' 'a-z' | sed -E 's#^https?://##; s#^www\.##; s#/.*$##')
+DOMINIO=$(printf '%s' "${DOMINIO:-}" | sed 's/\x1b\[20[01]~//g; s/\^\[\[20[01]~//g' | tr -cd '[:graph:]' | tr 'A-Z' 'a-z' | sed -E 's#^https?://##; s#^www\.##; s#/.*$##')
 
 echo
 echo "--> Instalando programas (Node.js 22, Nginx, firewall, certificado HTTPS)..."
