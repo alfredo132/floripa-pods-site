@@ -49,8 +49,9 @@
         <section id="entrega" class="sobre entrega">
           <h2>ENTREGA</h2>
           <p>Temos entregadores próprios rodando a cidade todos os dias.</p>
-          <p>Seu pedido chega <strong>no mesmo dia</strong> em qualquer bairro de Florianópolis, da Ilha ao Continente, por apenas <strong id="entrega-taxa">R$ 10,00</strong>.</p>
-          <p>Sem transportadora e sem espera: o pagamento é por Pix e, assim que ele é aprovado, seu pedido já entra na rota.</p>
+          <p>Seu pedido chega <strong>no mesmo dia</strong> em qualquer bairro de Florianópolis, da Ilha ao Continente.</p>
+          <p><strong>Pagando no Pix, a entrega é grátis.</strong> Assim que o Pix é aprovado, seu pedido já entra na rota.</p>
+          <p>Também aceitamos cartão de crédito na entrega, na maquininha do entregador (taxa de R$ 10,00).</p>
         </section>
       </aside>
       <div class="coluna">
@@ -149,32 +150,48 @@
     <button class="fechar" data-fechar aria-label="Fechar">×</button>
     <h2>Finalizar pedido</h2>
     <form id="form-checkout" novalidate>
-      <fieldset>
-        <legend>Seus dados</legend>
-        <label>Nome completo<input name="nome" autocomplete="name" required></label>
+      <label>Nome<input name="nome" autocomplete="name" required></label>
+      <label>Telefone
+        <span class="tel-campo"><span class="ddi" aria-hidden="true">🇧🇷 +55</span><input name="telefone" inputmode="tel" autocomplete="tel-national" placeholder="(48) 99999-9999" required></span>
+      </label>
+      <label>Endereço<textarea name="endereco" rows="2" autocomplete="street-address" placeholder="Rua e número" required></textarea></label>
+      <div class="duas">
+        <label>Bairro<input name="bairro" required></label>
+        <label>Complemento<input name="complemento" placeholder="Apto, bloco, referência"></label>
+      </div>
+
+      <h3 class="pag-titulo">Forma de pagamento</h3>
+      <div class="pagamentos" role="radiogroup" aria-label="Forma de pagamento">
+        <label class="pag-op">
+          <input type="radio" name="pagamento" value="pix" checked>
+          <span class="pag-corpo">
+            <span class="pag-nome"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.5 4.2 4.2-4.2 4.2-4.2-4.2zM12 13.1l4.2 4.2-4.2 4.2-4.2-4.2zM6.7 7.8l4.2 4.2-4.2 4.2-4.2-4.2zM17.3 7.8l4.2 4.2-4.2 4.2-4.2-4.2z"/></svg>Pix</span>
+            <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong></span>
+          </span>
+        </label>
+        <label class="pag-op">
+          <input type="radio" name="pagamento" value="cartao">
+          <span class="pag-corpo">
+            <span class="pag-nome"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Cartão de crédito</span>
+            <span class="pag-desc">Pague na entrega, na maquininha do entregador. Possui <strong id="taxa-cartao-txt">R$ 10,00</strong> de taxa.</span>
+          </span>
+        </label>
+      </div>
+
+      <div id="campos-pix" class="campos-pix">
+        <p class="menor">Para gerar o Pix, a SyncPay pede seu CPF e e-mail:</p>
         <div class="duas">
-          <label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" required></label>
-          <label>Telefone<input name="telefone" inputmode="tel" autocomplete="tel" placeholder="(48) 99999-9999" required></label>
+          <label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
+          <label>E-mail<input name="email" type="email" autocomplete="email"></label>
         </div>
-        <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
-      </fieldset>
-      <fieldset>
-        <legend>Endereço de entrega em Florianópolis</legend>
-        <div class="duas rua">
-          <label>Rua<input name="rua" autocomplete="address-line1" required></label>
-          <label>Número<input name="numero" required></label>
-        </div>
-        <div class="duas">
-          <label>Bairro<input name="bairro" required></label>
-          <label>Complemento<input name="complemento" placeholder="Apto, bloco..."></label>
-        </div>
-        <label>Ponto de referência<input name="referencia"></label>
-        <label>Observação<textarea name="observacao" rows="2" maxlength="500" placeholder="Ex.: interfone com defeito, me ligar quando chegar"></textarea></label>
-      </fieldset>
+      </div>
+
+      <label>Observação<textarea name="observacao" rows="2" maxlength="500" placeholder="Ex.: interfone com defeito, me ligar quando chegar"></textarea></label>
       <label class="check"><input type="checkbox" name="maior_de_idade" required> Confirmo que tenho 18 anos ou mais.</label>
+
       <div class="resumo" id="checkout-resumo"></div>
       <p id="checkout-erro" class="erro" role="alert" hidden></p>
-      <button class="btn-principal largo" id="btn-pagar">Pagar com Pix</button>
+      <button class="btn-principal largo" id="btn-pagar">Gerar Pix</button>
     </form>
   </dialog>
 
@@ -197,6 +214,13 @@
       <h2>Pagamento aprovado!</h2>
       <p>Recebemos seu pedido. Ele sai para entrega ainda hoje. Se precisarmos, ligamos no telefone que você informou.</p>
       <p class="menor">Número do pedido: <strong id="pix-pedido"></strong></p>
+      <button class="btn-principal largo" data-fechar>Voltar à loja</button>
+    </div>
+    <div id="cartao-ok" hidden>
+      <div class="ok">✓</div>
+      <h2>Pedido recebido!</h2>
+      <p>Você vai pagar <strong id="cartao-total"></strong> no <strong>cartão de crédito</strong>, na maquininha do entregador. Seu pedido sai para entrega ainda hoje.</p>
+      <p class="menor">Número do pedido: <strong id="cartao-pedido"></strong></p>
       <button class="btn-principal largo" data-fechar>Voltar à loja</button>
     </div>
     <div id="pix-falhou" hidden>

@@ -282,3 +282,22 @@ main { max-width: 1400px; padding-top: 16px; }
   .barra-cat { top: 60px; }
   .titulo-cat { font-size: 18px; }
 }
+
+/* Checkout no estilo da loja antiga */
+#form-checkout { display: grid; gap: 12px; }
+#form-checkout > label, #form-checkout .duas label { display: grid; gap: 6px; color: var(--suave); font-size: 15px; }
+.tel-campo { display: flex; gap: 8px; }
+.tel-campo .ddi { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--borda); border-radius: 10px; background: var(--painel); color: var(--texto); white-space: nowrap; font-size: 15px; }
+.tel-campo input { flex: 1; min-width: 0; }
+.pag-titulo { margin: 10px 0 0; font-size: 18px; }
+.pagamentos { display: grid; gap: 10px; }
+.pag-op { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); cursor: pointer; }
+.pag-op:has(input:checked) { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+.pag-op input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: #111; flex: none; }
+.pag-corpo { display: grid; gap: 4px; }
+.pag-nome { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--texto); }
+.pag-desc { color: var(--texto); font-size: 15px; line-height: 1.4; }
+.campos-pix { display: grid; gap: 8px; }
+.campos-pix .menor { margin: 0; }
+.gratis { color: var(--verde-texto); }
+#form-checkout > label.check { display: flex; color: var(--texto); }

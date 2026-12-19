@@ -28,7 +28,7 @@ const post = (url, body, headers = {}) => fetch(base + url, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body),
 });
 const cliente = { nome: 'Cliente Teste', email: 'cliente@exemplo.com', cpf: '529.982.247-25', telefone: '(48) 99999-0000' };
-const entrega = { rua: 'Rua Teste', numero: '10', bairro: 'Centro' };
+const entrega = { endereco: 'Rua Teste, 10', bairro: 'Centro' };
 
 function assinar(corpo, t = Math.floor(Date.now() / 1000), segredo = 'segredo-de-teste') {
   const v1 = crypto.createHmac('sha256', segredo).update(`${t}.${corpo}`).digest('hex');
@@ -77,7 +77,7 @@ test('fluxo completo: pedido, Pix, webhook pago e baixa de estoque uma única ve
   assert.equal(r.status, 201);
   const pedido = await r.json();
   assert.equal(pedido.status, 'pending');
-  assert.equal(pedido.total, Math.round((p.preco * 2 + 10) * 100) / 100);
+  assert.equal(pedido.total, Math.round(p.preco * 2 * 100) / 100); // Pix: entrega grátis
   assert.ok(pedido.pix_code && pedido.qr_code.startsWith('data:image/png;base64,'));
 
   // Enquanto aguarda pagamento, as 2 unidades ficam reservadas.
@@ -134,4 +134,36 @@ test('não serve arquivos fora da pasta pública nem o painel sem senha', async 
   assert.equal((await fetch(`${base}/..%2Fserver.js`)).status, 404);
   assert.equal((await fetch(`${base}/admin.html`)).status, 404);
   assert.equal((await fetch(`${base}/admin`)).status, 401);
+});
+
+test('cartão na entrega: sem CPF, taxa de R$ 10, estoque baixa na hora e volta se cancelar', async () => {
+  const p = store.listProducts().find((x) => x.estoque >= 2 && x.id !== store.listProducts()[1].id);
+  const antes = p.estoque;
+  const r = await post('/api/pedidos', {
+    pagamento: 'cartao', itens: [{ id: p.id, qtd: 1 }], maior_de_idade: true,
+    cliente: { nome: 'Cliente Cartão', telefone: '+55 (48) 98888-7777' }, entrega,
+  });
+  assert.equal(r.status, 201);
+  const pedido = await r.json();
+  assert.equal(pedido.pagamento, 'cartao');
+  assert.equal(pedido.status, 'na_entrega');
+  assert.equal(pedido.pix_code, null);
+  assert.equal(pedido.total, Math.round((p.preco + 10) * 100) / 100);
+  assert.equal(store.getProduct(p.id).estoque, antes - 1);
+  assert.equal(store.getOrder(pedido.id).cliente.telefone, '48988887777');
+
+  const auth = { Authorization: `Basic ${Buffer.from('admin:senha-teste').toString('base64')}` };
+  let c = await post(`/api/admin/pedidos/${pedido.id}/entrega`, { status_entrega: 'cancelado' }, auth);
+  assert.equal(c.status, 200);
+  assert.equal(store.getProduct(p.id).estoque, antes);
+  c = await post(`/api/admin/pedidos/${pedido.id}/entrega`, { status_entrega: 'cancelado' }, auth);
+  assert.equal(store.getProduct(p.id).estoque, antes); // repetir o cancelamento não devolve de novo
+  c = await post(`/api/admin/pedidos/${pedido.id}/entrega`, { status_entrega: 'novo' }, auth);
+  assert.equal(store.getProduct(p.id).estoque, antes - 1);
+});
+
+test('Pix continua exigindo CPF', async () => {
+  const id = store.listProducts()[0].id;
+  const r = await post('/api/pedidos', { pagamento: 'pix', itens: [{ id, qtd: 1 }], cliente: { nome: 'Sem CPF', telefone: '48999990000' }, entrega, maior_de_idade: true });
+  assert.equal(r.status, 422);
 });

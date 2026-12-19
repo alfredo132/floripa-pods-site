@@ -21,23 +21,23 @@
   function renderPedidos() {
     const soPagos = $('#so-pagos').checked;
     const esconder = $('#esconder-entregues').checked;
-    const lista = dados.pedidos.filter((o) => (!soPagos || o.status === 'completed')
+    const lista = dados.pedidos.filter((o) => (!soPagos || ['completed', 'na_entrega'].includes(o.status))
       && (!esconder || !['entregue', 'cancelado'].includes(o.status_entrega)));
     if (!lista.length) { $('#lista-pedidos').innerHTML = '<p class="vazio">Nenhum pedido para mostrar.</p>'; return; }
     $('#lista-pedidos').innerHTML = lista.map((o) => {
       const ruim = ['failed', 'refused', 'three_ds_failed', 'refunded', 'chargeback', 'med', 'refunding', 'erro'].includes(o.status);
       const e = o.entrega || {};
       const tel = String(o.cliente?.telefone || '');
-      return `<article class="pedido ${o.status === 'completed' ? 'pago' : ''}">
+      return `<article class="pedido ${['completed', 'na_entrega'].includes(o.status) ? 'pago' : ''}">
         <div class="linha">
           <strong>#${esc(o.id.slice(0, 8).toUpperCase())} · ${esc(data(o.created_at))}</strong>
           <span class="tag ${esc(o.status)} ${ruim ? 'ruim' : ''}">${esc(dados.status[o.status] || o.status)}</span>
         </div>
         ${o.alerta ? `<p class="alerta">${esc(o.alerta)}</p>` : ''}
         <ul>${o.itens.map((i) => `<li>${i.qtd}× ${esc(i.nome)}: ${brl(i.preco * i.qtd)}</li>`).join('')}</ul>
-        <p>Entrega: ${brl(o.taxa_entrega)} · <strong>Total: ${brl(o.total)}</strong></p>
+        <p>${o.pagamento === 'cartao' ? '<strong>💳 Cartão na entrega</strong> (taxa ' + brl(o.taxa_entrega) + ')' : 'Pix · entrega ' + (o.taxa_entrega > 0 ? brl(o.taxa_entrega) : 'grátis')} · <strong>Total: ${brl(o.total)}</strong></p>
         <p><strong>${esc(o.cliente?.nome)}</strong> · ${tel ? `<a href="tel:+55${esc(tel)}">${esc(tel)}</a>` : ''} · ${esc(o.cliente?.email)}</p>
-        <p>${esc(e.rua)}, ${esc(e.numero)}${e.complemento ? ` - ${esc(e.complemento)}` : ''} · ${esc(e.bairro)}, Florianópolis${e.referencia ? ` · Ref.: ${esc(e.referencia)}` : ''}</p>
+        <p>${esc(e.endereco || [e.rua, e.numero].filter(Boolean).join(', '))}${e.complemento ? ` - ${esc(e.complemento)}` : ''} · ${esc(e.bairro)}, Florianópolis${e.referencia ? ` · Ref.: ${esc(e.referencia)}` : ''}</p>
         ${o.observacao ? `<p>Obs.: ${esc(o.observacao)}</p>` : ''}
         <div class="linha">
           <label>Entrega:

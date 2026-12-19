@@ -4,7 +4,7 @@
   const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let config = { taxa_entrega: 10 };
+  let config = { taxa_entrega: 0, taxa_cartao: 10 };
   let produtos = [];
   let marcaAtual = 'TODOS';
   let busca = '';
@@ -134,12 +134,21 @@
 
   function totais() {
     const subtotal = carrinho.reduce((s, i) => s + (produtos.find((p) => p.id === i.id)?.preco || 0) * i.qtd, 0);
-    return { subtotal, taxa: config.taxa_entrega, total: subtotal + config.taxa_entrega };
+    const cartao = document.querySelector('input[name="pagamento"]:checked')?.value === 'cartao';
+    const taxa = cartao ? config.taxa_cartao : config.taxa_entrega;
+    const desconto = carrinho.reduce((s, i) => {
+      const p = produtos.find((x) => x.id === i.id);
+      return s + (p && p.preco_de > p.preco ? (p.preco_de - p.preco) * i.qtd : 0);
+    }, 0);
+    const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
+    return { subtotal, taxa, total: subtotal + taxa, desconto, qtd, cartao };
   }
   function resumoHtml() {
     const t = totais();
-    return `<div><span>Subtotal</span><span>${brl(t.subtotal)}</span></div>
-      <div><span>Entrega no mesmo dia (Florianópolis)</span><span>${brl(t.taxa)}</span></div>
+    const entrega = t.taxa > 0 ? brl(t.taxa) : '<strong class="gratis">Grátis</strong>';
+    return `<div><span>${t.qtd} ${t.qtd === 1 ? 'item' : 'itens'}</span><span>${brl(t.subtotal + t.desconto)}</span></div>
+      ${t.desconto > 0 ? `<div><span>Descontos</span><span>-${brl(t.desconto)}</span></div>` : ''}
+      <div><span>${t.cartao ? 'Entrega + taxa do cartão' : 'Entrega no mesmo dia (Pix)'}</span><span>${entrega}</span></div>
       <div class="total"><span>Total</span><span>${brl(t.total)}</span></div>`;
   }
 
@@ -203,14 +212,16 @@
     erro.hidden = true;
     const btn = $('#btn-pagar');
     btn.disabled = true;
-    btn.textContent = 'Gerando Pix…';
+    const cartao = f.get('pagamento') === 'cartao';
+    btn.textContent = cartao ? 'Enviando pedido…' : 'Gerando Pix…';
     try {
       const pedido = await api('/api/pedidos', {
         method: 'POST',
         body: JSON.stringify({
           itens: carrinho,
+          pagamento: cartao ? 'cartao' : 'pix',
           cliente: { nome: f.get('nome'), cpf: f.get('cpf'), telefone: f.get('telefone'), email: f.get('email') },
-          entrega: { rua: f.get('rua'), numero: f.get('numero'), bairro: f.get('bairro'), complemento: f.get('complemento'), referencia: f.get('referencia') },
+          entrega: { endereco: f.get('endereco'), bairro: f.get('bairro'), complemento: f.get('complemento') },
           observacao: f.get('observacao'),
           maior_de_idade: f.get('maior_de_idade') === 'on',
         }),
@@ -219,18 +230,35 @@
       carrinho = [];
       salvarCarrinho();
       $('#dlg-checkout').close();
-      mostrarPix(pedido);
+      if (pedido.pagamento === 'cartao') { localStorage.removeItem('ultimoPedido'); mostrarCartao(pedido); carregarProdutos(); }
+      else mostrarPix(pedido);
     } catch (e) {
       erro.textContent = e.message;
       erro.hidden = false;
       if (e.status === 409) carregarProdutos();
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Pagar com Pix';
+      atualizarBotaoPagar();
     }
   }
 
+  function atualizarBotaoPagar() {
+    const cartao = document.querySelector('input[name="pagamento"]:checked')?.value === 'cartao';
+    $('#btn-pagar').textContent = cartao ? 'Enviar pedido' : 'Gerar Pix';
+    $('#campos-pix').hidden = cartao;
+    $('#checkout-resumo').innerHTML = resumoHtml();
+  }
+
+  function mostrarCartao(pedido) {
+    for (const id of ['#pix-aguardando', '#pix-pago', '#pix-falhou']) $(id).hidden = true;
+    $('#cartao-ok').hidden = false;
+    $('#cartao-total').textContent = brl(pedido.total);
+    $('#cartao-pedido').textContent = pedido.id.slice(0, 8).toUpperCase();
+    if (!$('#dlg-pix').open) $('#dlg-pix').showModal();
+  }
+
   function mostrarPix(pedido) {
+    $('#cartao-ok').hidden = true;
     $('#pix-aguardando').hidden = pedido.status !== 'pending';
     $('#pix-pago').hidden = pedido.status !== 'completed';
     $('#pix-falhou').hidden = ['pending', 'completed'].includes(pedido.status);
@@ -307,8 +335,8 @@
   $('#abrir-carrinho').addEventListener('click', () => { renderCarrinho(); $('#dlg-carrinho').showModal(); });
   $('#ir-checkout').addEventListener('click', () => {
     $('#dlg-carrinho').close();
-    $('#checkout-resumo').innerHTML = resumoHtml();
     $('#checkout-erro').hidden = true;
+    atualizarBotaoPagar();
     const salvo = carregar('dadosCliente', {});
     const form = $('#form-checkout');
     for (const [k, v] of Object.entries(salvo)) if (form.elements[k] && !form.elements[k].value) form.elements[k].value = v;
@@ -317,10 +345,11 @@
   $('#form-checkout').addEventListener('submit', (e) => {
     const f = new FormData(e.target);
     const lembrar = {};
-    for (const k of ['nome', 'telefone', 'email', 'rua', 'numero', 'bairro', 'complemento', 'referencia']) lembrar[k] = f.get(k);
+    for (const k of ['nome', 'telefone', 'email', 'endereco', 'bairro', 'complemento']) lembrar[k] = f.get(k);
     localStorage.setItem('dadosCliente', JSON.stringify(lembrar));
     enviarCheckout(e);
   });
+  document.querySelectorAll('input[name="pagamento"]').forEach((r) => r.addEventListener('change', atualizarBotaoPagar));
   $('#form-checkout').elements.cpf.addEventListener('input', (e) => { e.target.value = mascaraCpf(e.target.value); });
   $('#form-checkout').elements.telefone.addEventListener('input', (e) => { e.target.value = mascaraTel(e.target.value); });
 
@@ -348,7 +377,7 @@
     try {
       config = await api('/api/config');
       document.title = config.loja;
-      for (const id of ['#entrega-taxa']) $(id).textContent = brl(config.taxa_entrega);
+      $('#taxa-cartao-txt').textContent = brl(config.taxa_cartao);
       if (config.aviso) {
         $('#aviso-texto').textContent = config.aviso;
         if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;

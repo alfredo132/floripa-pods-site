@@ -10,7 +10,9 @@ const syncpay = require('./lib/syncpay');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const TAXA_ENTREGA = Number(process.env.TAXA_ENTREGA || 10);
+// Pix: entrega grátis. Cartão (pago na entrega, na maquininha): taxa fixa.
+const TAXA_ENTREGA = Number(process.env.TAXA_PIX || 0); // TAXA_ENTREGA antiga (R$ 10) não vale mais
+const TAXA_CARTAO = Number(process.env.TAXA_CARTAO || 10);
 const RESERVA_MINUTOS = Number(process.env.RESERVA_MINUTOS || 30);
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -19,6 +21,7 @@ const WEBHOOK_SECRET = process.env.SYNCPAY_WEBHOOK_SECRET || '';
 const CONFIG_PUBLICA = {
   loja: process.env.LOJA_NOME || 'Floripa Pods',
   taxa_entrega: TAXA_ENTREGA,
+  taxa_cartao: TAXA_CARTAO,
   aviso_titulo: process.env.LOJA_AVISO_TITULO || 'AVISO DE FÉRIAS',
   aviso: process.env.LOJA_AVISO ?? 'Dia 25 de dezembro ao dia 07 de janeiro estaremos de férias, façam seus pedidos antes para não ficar sem Pod no final do ano!',
   simulado: syncpay.isSimulated(),
@@ -34,6 +37,7 @@ const STATUS_PAGAMENTO = {
   refunded: 'Estornado',
   chargeback: 'Contestado',
   med: 'Contestação (MED)',
+  na_entrega: 'Cartão: cobrar na entrega',
 };
 
 // ---------- utilidades ----------
@@ -129,6 +133,7 @@ async function pedidoPublico(o) {
     itens: o.itens,
     subtotal: o.subtotal,
     taxa_entrega: o.taxa_entrega,
+    pagamento: o.pagamento || 'pix',
     total: o.total,
     pix_code: o.status === 'pending' ? o.pix_code : null,
     qr_code: o.status === 'pending' && o.pix_code ? await QRCode.toDataURL(o.pix_code, { margin: 1, width: 320 }) : null,
@@ -161,15 +166,20 @@ async function criarPedido(req, res) {
   const c = body.cliente || {};
   const e = body.entrega || {};
   const erros = [];
+  const pagamento = body.pagamento === 'cartao' ? 'cartao' : 'pix';
   if (!body.maior_de_idade) erros.push('Confirme que você tem 18 anos ou mais.');
   if (!String(c.nome || '').trim() || String(c.nome).trim().length < 3) erros.push('Informe seu nome completo.');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || ''))) erros.push('Informe um e-mail válido.');
-  if (!cpfValido(c.cpf)) erros.push('Informe um CPF válido.');
-  const tel = onlyDigits(c.telefone);
+  let tel = onlyDigits(c.telefone);
+  if (tel.length > 11 && tel.startsWith('55')) tel = tel.slice(2);
   if (tel.length < 10 || tel.length > 11) erros.push('Informe um telefone com DDD.');
-  if (!String(e.rua || '').trim()) erros.push('Informe a rua.');
-  if (!String(e.numero || '').trim()) erros.push('Informe o número.');
+  const endereco = String(e.endereco || [e.rua, e.numero].filter(Boolean).join(', ')).trim();
+  if (endereco.length < 5) erros.push('Informe o endereço (rua e número).');
   if (!String(e.bairro || '').trim()) erros.push('Informe o bairro.');
+  // A SyncPay pede CPF e e-mail para gerar o Pix.
+  if (pagamento === 'pix') {
+    if (!cpfValido(c.cpf)) erros.push('Informe um CPF válido (a SyncPay pede para gerar o Pix).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || ''))) erros.push('Informe um e-mail válido.');
+  }
   const itensReq = Array.isArray(body.itens) ? body.itens : [];
   if (!itensReq.length) erros.push('Seu carrinho está vazio.');
   if (erros.length) return json(res, 422, { erro: erros[0], erros });
@@ -187,6 +197,7 @@ async function criarPedido(req, res) {
       itens.push({ id: p.id, nome: p.nome, preco: p.preco, qtd });
     }
     const subtotal = round2(itens.reduce((s, i) => s + i.preco * i.qtd, 0));
+    const taxa = pagamento === 'cartao' ? TAXA_CARTAO : TAXA_ENTREGA;
     const order = {
       id: crypto.randomUUID(),
       created_at: new Date().toISOString(),
@@ -194,22 +205,34 @@ async function criarPedido(req, res) {
       status_entrega: 'novo',
       itens,
       subtotal,
-      taxa_entrega: TAXA_ENTREGA,
-      total: round2(subtotal + TAXA_ENTREGA),
-      cliente: { nome: String(c.nome).trim(), email: String(c.email).trim(), cpf: onlyDigits(c.cpf), telefone: tel },
+      pagamento,
+      taxa_entrega: taxa,
+      total: round2(subtotal + taxa),
+      cliente: { nome: String(c.nome).trim(), email: String(c.email || '').trim(), cpf: onlyDigits(c.cpf), telefone: tel },
       entrega: {
-        rua: String(e.rua).trim(), numero: String(e.numero).trim(), complemento: String(e.complemento || '').trim(),
-        bairro: String(e.bairro).trim(), cidade: 'Florianópolis', referencia: String(e.referencia || '').trim(),
+        endereco: endereco.slice(0, 300), complemento: String(e.complemento || '').trim().slice(0, 120),
+        bairro: String(e.bairro).trim().slice(0, 80), cidade: 'Florianópolis', referencia: String(e.referencia || '').trim().slice(0, 200),
       },
       observacao: String(body.observacao || '').slice(0, 500),
       historico: [],
       consultas: 0,
     };
+    if (pagamento === 'cartao') {
+      // Cartão é cobrado na entrega: o pedido já entra confirmado e o estoque baixa agora.
+      order.status = 'na_entrega';
+      order.historico.push({ em: order.created_at, status: 'na_entrega', origem: 'criacao' });
+      order.estoque_baixado = true;
+      for (const it of itens) {
+        const p = store._products().find((x) => x.id === it.id);
+        if (p) p.estoque = Math.max(0, p.estoque - it.qtd);
+      }
+    }
     store._orders().push(order);
     return { order };
   });
   if (resultado.erro) return json(res, 409, { erro: resultado.erro });
   const order = resultado.order;
+  if (pagamento === 'cartao') return json(res, 201, await pedidoPublico(order));
 
   let cobranca;
   try {
@@ -320,7 +343,18 @@ async function rotasAdmin(req, res, url) {
       const body = await readJsonBody(req);
       const permitidos = ['novo', 'separando', 'saiu', 'entregue', 'cancelado'];
       if (!permitidos.includes(body.status_entrega)) return json(res, 422, { erro: 'Status inválido' });
-      await store.mutate(() => { order.status_entrega = body.status_entrega; });
+      await store.mutate(() => {
+        const antes = order.status_entrega;
+        order.status_entrega = body.status_entrega;
+        // Pedido no cartão cancelado: o produto volta para o estoque (e sai de novo se for reaberto).
+        if (order.status === 'na_entrega' && (antes === 'cancelado') !== (body.status_entrega === 'cancelado')) {
+          const volta = body.status_entrega === 'cancelado';
+          for (const it of order.itens) {
+            const p = store._products().find((x) => x.id === it.id);
+            if (p) p.estoque = Math.max(0, p.estoque + (volta ? it.qtd : -it.qtd));
+          }
+        }
+      });
       return json(res, 200, order);
     }
     if (!syncpay.isSimulated()) return json(res, 403, { erro: 'Só funciona no modo simulado' });
