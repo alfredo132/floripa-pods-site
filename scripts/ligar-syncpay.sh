@@ -9,8 +9,10 @@ ENV=/opt/loja/.env
 read -r -p "Cole o client_id da SyncPay e aperte Enter: " CID
 read -r -s -p "Cole o client_secret (não vai aparecer na tela) e aperte Enter: " CSEC
 echo
-CID=$(printf '%s' "$CID" | tr -d '[:space:]')
-CSEC=$(printf '%s' "$CSEC" | tr -d '[:space:]')
+# Limpa espaços e os códigos que alguns terminais do navegador colam junto (ex.: ^[[200~)
+limpa() { printf '%s' "$1" | sed 's/\x1b\[20[01]~//g; s/\^\[\[20[01]~//g' | tr -cd '[:graph:]'; }
+CID=$(limpa "$CID")
+CSEC=$(limpa "$CSEC")
 [ -n "$CID" ] && [ -n "$CSEC" ] || { echo "client_id ou client_secret vazio. Rode de novo."; exit 1; }
 
 troca() { # troca (ou acrescenta) a linha NOME=valor no .env, sem mexer no resto
