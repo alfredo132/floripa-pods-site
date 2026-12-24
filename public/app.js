@@ -18,6 +18,7 @@
   let timerPix = null;
 
   function carregar(k, padrao) { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } }
+  let brindeEscolhido = localStorage.getItem('brinde') || '';
   function salvarCarrinho() { localStorage.setItem('carrinho', JSON.stringify(carrinho)); atualizarContador(); }
 
   async function api(url, opts = {}) {
@@ -141,13 +142,36 @@
       return s + (p && p.preco_de > p.preco ? (p.preco_de - p.preco) * i.qtd : 0);
     }, 0);
     const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
-    return { subtotal, taxa, total: subtotal + taxa, desconto, qtd, cartao };
+    return { subtotal, taxa, total: subtotal + taxa, desconto, qtd, cartao, brinde: brindeAtual(qtd) };
+  }
+  // Oferta leve 2, ganhe 1: produtos do carrinho que ainda têm 1 unidade sobrando para o brinde.
+  function opcoesBrinde() {
+    return carrinho.map((i) => produtos.find((p) => p.id === i.id && p.disponivel > i.qtd)).filter(Boolean);
+  }
+  function brindeAtual(qtd) {
+    const min = config.brinde_minimo || 0;
+    if (!min || qtd < min) return null;
+    const ops = opcoesBrinde();
+    return ops.find((p) => p.id === brindeEscolhido) || ops[0] || null;
+  }
+  function brindeHtml(t) {
+    const min = config.brinde_minimo || 0;
+    if (!min) return '';
+    if (t.qtd < min) {
+      const falta = min - t.qtd;
+      return `<div class="brinde">🎁 <strong>Leve ${min}, ganhe 1!</strong> Adicione mais ${falta} produto${falta > 1 ? 's' : ''} e ganhe 1 de brinde.</div>`;
+    }
+    const ops = opcoesBrinde();
+    if (!ops.length) return '<div class="brinde">🎁 Você ganhou 1 brinde, mas os produtos do carrinho estão sem unidade extra no estoque.</div>';
+    return `<div class="brinde"><label><span>🎁 <strong>Você ganhou 1 brinde!</strong> Escolha qual:</span>
+      <select id="sel-brinde">${ops.map((p) => `<option value="${esc(p.id)}"${t.brinde && t.brinde.id === p.id ? ' selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label></div>`;
   }
   function resumoHtml() {
     const t = totais();
     const entrega = t.taxa > 0 ? brl(t.taxa) : '<strong class="gratis">Grátis</strong>';
     return `<div><span>${t.qtd} ${t.qtd === 1 ? 'item' : 'itens'}</span><span>${brl(t.subtotal + t.desconto)}</span></div>
       ${t.desconto > 0 ? `<div><span>Descontos</span><span>-${brl(t.desconto)}</span></div>` : ''}
+      ${t.brinde ? `<div><span>🎁 Brinde: ${esc(t.brinde.nome)}</span><strong class="gratis">Grátis</strong></div>` : ''}
       <div><span>${t.cartao ? 'Entrega + taxa do cartão' : 'Entrega no mesmo dia (Pix)'}</span><span>${entrega}</span></div>
       <div class="total"><span>Total</span><span>${brl(t.total)}</span></div>`;
   }
@@ -157,6 +181,7 @@
     if (!carrinho.length) {
       box.innerHTML = '<p class="vazio">Seu carrinho está vazio.</p>';
       $('#carrinho-resumo').innerHTML = '';
+      $('#carrinho-brinde').innerHTML = '';
       $('#ir-checkout').disabled = true;
       return;
     }
@@ -170,6 +195,7 @@
         <div class="qtd"><button data-menos="${esc(p.id)}" aria-label="Diminuir">−</button><output>${i.qtd}</output><button data-mais="${esc(p.id)}" aria-label="Aumentar">+</button></div>
       </div>`;
     }).join('');
+    $('#carrinho-brinde').innerHTML = brindeHtml(totais());
     $('#carrinho-resumo').innerHTML = resumoHtml();
     $('#ir-checkout').disabled = false;
   }
@@ -219,6 +245,7 @@
         method: 'POST',
         body: JSON.stringify({
           itens: carrinho,
+          brinde: totais().brinde?.id || null,
           pagamento: cartao ? 'cartao' : 'pix',
           cliente: { nome: f.get('nome'), cpf: f.get('cpf'), telefone: f.get('telefone'), email: f.get('email') },
           entrega: { endereco: f.get('endereco'), bairro: f.get('bairro'), complemento: f.get('complemento') },
@@ -337,6 +364,12 @@
   });
 
   $('#abrir-carrinho').addEventListener('click', () => { renderCarrinho(); $('#dlg-carrinho').showModal(); });
+  $('#carrinho-brinde').addEventListener('change', (ev) => {
+    if (ev.target.id !== 'sel-brinde') return;
+    brindeEscolhido = ev.target.value;
+    localStorage.setItem('brinde', brindeEscolhido);
+    $('#carrinho-resumo').innerHTML = resumoHtml();
+  });
   $('#ir-checkout').addEventListener('click', () => {
     $('#dlg-carrinho').close();
     $('#checkout-erro').hidden = true;

@@ -86,7 +86,7 @@ Só depois disso desative a loja antiga.
 
 - **Pedidos:** `https://seudominio.com.br/admin`, aba **Pedidos**. Mude a entrega para "Saiu para entrega" e "Entregue". Clique no telefone do cliente para ligar.
 - **Estoque, preços e produtos fora de venda:** aba **Estoque e preços**. Clique fora do campo para salvar.
-- **Mudar as taxas ou o aviso do topo:** edite o `/opt/loja/.env` (`TAXA_PIX` = entrega no Pix, 0 é grátis; `TAXA_CARTAO` = taxa do cartão na entrega; `LOJA_AVISO_TITULO`, `LOJA_AVISO`; deixe `LOJA_AVISO=` vazio para esconder o aviso) e rode `pm2 restart loja`.
+- **Mudar as taxas ou o aviso do topo:** edite o `/opt/loja/.env` (`TAXA_PIX` = entrega no Pix, 0 é grátis; `TAXA_CARTAO` = taxa do cartão na entrega; `LOJA_OFERTA_TITULO`, `LOJA_OFERTA`; deixe `LOJA_OFERTA=` vazio para esconder a faixa; `BRINDE_MINIMO=0` desliga o leve 2 ganhe 1) e rode `pm2 restart loja`.
 - **Ver erros:** `pm2 logs loja`.
 - **Backup:** copie de vez em quando a pasta `/var/lib/loja` da VPS. Os produtos estão em `products.json` e os pedidos em `orders.json`.
 - **Atualizar o site depois de mudanças no GitHub:** `bash /opt/loja/scripts/atualizar-vps.sh`. Ou ligue uma vez a atualização automática (`bash /opt/loja/scripts/atualizacao-automatica.sh`): a VPS confere o GitHub a cada 5 minutos e se atualiza sozinha. Histórico em `/var/log/loja-atualizar.log`.

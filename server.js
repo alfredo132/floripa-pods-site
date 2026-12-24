@@ -13,6 +13,9 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 // Pix: entrega grátis. Cartão (pago na entrega, na maquininha): taxa fixa.
 const TAXA_ENTREGA = Number(process.env.TAXA_PIX || 0); // TAXA_ENTREGA antiga (R$ 10) não vale mais
 const TAXA_CARTAO = Number(process.env.TAXA_CARTAO || 10);
+// Oferta "leve 2, ganhe 1": com esta quantidade ou mais no carrinho, o cliente ganha 1 unidade
+// grátis de um dos produtos que comprou (1 brinde por pedido). 0 desliga a oferta.
+const BRINDE_MINIMO = Number(process.env.BRINDE_MINIMO ?? 2);
 const RESERVA_MINUTOS = Number(process.env.RESERVA_MINUTOS || 30);
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -22,10 +25,12 @@ const CONFIG_PUBLICA = {
   loja: process.env.LOJA_NOME || 'Floripa Pods',
   taxa_entrega: TAXA_ENTREGA,
   taxa_cartao: TAXA_CARTAO,
-  aviso_titulo: process.env.LOJA_AVISO_TITULO || 'AVISO DE FÉRIAS',
+  // Faixa no topo do site (vazio em LOJA_OFERTA esconde a faixa).
+  aviso_titulo: process.env.LOJA_OFERTA_TITULO || 'NOVA OFERTA',
   // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
-  aviso: process.env.LOJA_AVISO ?? 'Dia 25 de dezembro ao dia 07 de janeiro estaremos de férias, façam seus pedidos antes para não ficar sem Pod no final do ano!',
+  aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
+  brinde_minimo: BRINDE_MINIMO,
   simulado: syncpay.isSimulated(),
 };
 
@@ -200,6 +205,14 @@ async function criarPedido(req, res) {
       const existente = itens.find((i) => i.id === p.id);
       if (existente) { existente.qtd += qtd; continue; }
       itens.push({ id: p.id, nome: p.nome, preco: p.preco, qtd });
+    }
+    const totalQtd = itens.reduce((s, i) => s + i.qtd, 0);
+    if (body.brinde && BRINDE_MINIMO > 0 && totalQtd >= BRINDE_MINIMO) {
+      const base = itens.find((i) => i.id === body.brinde);
+      const p = base && store._products().find((x) => x.id === base.id);
+      if (!p) return { erro: 'O brinde precisa ser um dos produtos do seu carrinho.' };
+      if (disponivel(p) < base.qtd + 1) return { erro: `Não temos mais unidades de ${p.nome} para o brinde. Escolha outro brinde.` };
+      itens.push({ id: p.id, nome: `${p.nome} (BRINDE)`, preco: 0, qtd: 1, brinde: true });
     }
     const subtotal = round2(itens.reduce((s, i) => s + i.preco * i.qtd, 0));
     const taxa = pagamento === 'cartao' ? TAXA_CARTAO : TAXA_ENTREGA;

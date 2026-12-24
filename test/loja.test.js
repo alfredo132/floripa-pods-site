@@ -12,6 +12,7 @@ process.env.DATA_DIR = tmp;
 process.env.SYNCPAY_MODE = 'simulado';
 process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
 process.env.ADMIN_PASSWORD = 'senha-teste';
+process.env.TRUST_PROXY = '1';
 
 const { server, cpfValido } = require('../server');
 const { verifySignature } = require('../lib/syncpay');
@@ -166,4 +167,27 @@ test('Pix continua exigindo CPF', async () => {
   const id = store.listProducts()[0].id;
   const r = await post('/api/pedidos', { pagamento: 'pix', itens: [{ id, qtd: 1 }], cliente: { nome: 'Sem CPF', telefone: '48999990000' }, entrega, maior_de_idade: true });
   assert.equal(r.status, 422);
+});
+
+test('leve 2, ganhe 1: brinde sai de graça, baixa o estoque e precisa ser um produto do carrinho', async () => {
+  const ps = store.listProducts().filter((x) => x.estoque >= 3).slice(-2);
+  const [a, b] = ps;
+  const antesA = a.estoque;
+  const ip = { 'X-Forwarded-For': '10.9.9.9' };
+  const base = { pagamento: 'cartao', maior_de_idade: true, cliente: { nome: 'Cliente Brinde', telefone: '48977776666' }, entrega };
+  let r = await post('/api/pedidos', { ...base, itens: [{ id: a.id, qtd: 1 }, { id: b.id, qtd: 1 }], brinde: a.id }, ip);
+  assert.equal(r.status, 201);
+  const pedido = await r.json();
+  const brinde = pedido.itens.find((i) => i.brinde);
+  assert.equal(brinde.id, a.id);
+  assert.equal(brinde.preco, 0);
+  assert.equal(pedido.total, Math.round((a.preco + b.preco + 10) * 100) / 100);
+  assert.equal(store.getProduct(a.id).estoque, antesA - 2);
+
+  // Com 1 produto só não tem brinde; brinde de produto fora do carrinho é recusado.
+  r = await post('/api/pedidos', { ...base, itens: [{ id: b.id, qtd: 1 }], brinde: b.id }, ip);
+  assert.equal((await r.json()).itens.some((i) => i.brinde), false);
+  const outro = store.listProducts().find((x) => x.id !== a.id && x.id !== b.id && x.estoque > 0);
+  r = await post('/api/pedidos', { ...base, itens: [{ id: b.id, qtd: 2 }], brinde: outro.id }, ip);
+  assert.equal(r.status, 409);
 });

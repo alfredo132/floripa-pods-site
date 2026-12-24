@@ -314,3 +314,9 @@ main { max-width: 1400px; padding-top: 16px; }
 .pix-seguro a { color: inherit; font-weight: 700; }
 
 .ssr-lista { grid-column: 1 / -1; margin: 0; padding-left: 18px; color: var(--suave); font-size: 14px; columns: 2; }
+
+/* Faixa da oferta e brinde no carrinho */
+.aviso-ico { font-size: 1.05em; line-height: 1; }
+.brinde { background: #ecfbef; border: 1px solid #9fe3ae; color: #0c4a1c; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 14px; line-height: 1.35; }
+.brinde label { display: grid; gap: 6px; }
+.brinde select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #9fe3ae; font: inherit; background: #fff; }
