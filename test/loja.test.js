@@ -13,6 +13,7 @@ process.env.SYNCPAY_MODE = 'simulado';
 process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
 process.env.ADMIN_PASSWORD = 'senha-teste';
 process.env.TRUST_PROXY = '1';
+process.env.OFERTA_FIM = '2099-12-31T23:59:59-03:00';
 
 const { server, cpfValido } = require('../server');
 const { verifySignature } = require('../lib/syncpay');
@@ -190,4 +191,11 @@ test('leve 2, ganhe 1: brinde sai de graça, baixa o estoque e precisa ser um pr
   const outro = store.listProducts().find((x) => x.id !== a.id && x.id !== b.id && x.estoque > 0);
   r = await post('/api/pedidos', { ...base, itens: [{ id: b.id, qtd: 2 }], brinde: outro.id }, ip);
   assert.equal(r.status, 409);
+});
+
+test('oferta mostra a data real de fim no /api/config', async () => {
+  const c = await (await fetch(`${base}/api/config`)).json();
+  assert.equal(c.oferta_fim, '2099-12-31T23:59:59-03:00');
+  assert.equal(c.brinde_minimo, 2);
+  assert.ok(c.aviso);
 });

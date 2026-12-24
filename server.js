@@ -16,6 +16,10 @@ const TAXA_CARTAO = Number(process.env.TAXA_CARTAO || 10);
 // Oferta "leve 2, ganhe 1": com esta quantidade ou mais no carrinho, o cliente ganha 1 unidade
 // grátis de um dos produtos que comprou (1 brinde por pedido). 0 desliga a oferta.
 const BRINDE_MINIMO = Number(process.env.BRINDE_MINIMO ?? 2);
+// Fim real da oferta (horário de Brasília). Depois disso a faixa e o brinde saem do site sozinhos.
+const OFERTA_FIM = process.env.OFERTA_FIM || '2026-12-31T23:59:59-03:00';
+const ofertaAtiva = () => !(Date.now() > Date.parse(OFERTA_FIM));
+const brindeMinimo = () => (ofertaAtiva() ? BRINDE_MINIMO : 0);
 const RESERVA_MINUTOS = Number(process.env.RESERVA_MINUTOS || 30);
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
@@ -30,9 +34,14 @@ const CONFIG_PUBLICA = {
   // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
   aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
-  brinde_minimo: BRINDE_MINIMO,
+  oferta_fim: OFERTA_FIM,
   simulado: syncpay.isSimulated(),
 };
+
+function configPublica() {
+  const ativa = ofertaAtiva();
+  return { ...CONFIG_PUBLICA, aviso: ativa ? CONFIG_PUBLICA.aviso : '', brinde_minimo: brindeMinimo() };
+}
 
 const STATUS_PAGAMENTO = {
   pending: 'Aguardando pagamento',
@@ -207,7 +216,7 @@ async function criarPedido(req, res) {
       itens.push({ id: p.id, nome: p.nome, preco: p.preco, qtd });
     }
     const totalQtd = itens.reduce((s, i) => s + i.qtd, 0);
-    if (body.brinde && BRINDE_MINIMO > 0 && totalQtd >= BRINDE_MINIMO) {
+    if (body.brinde && brindeMinimo() > 0 && totalQtd >= brindeMinimo()) {
       const base = itens.find((i) => i.id === body.brinde);
       const p = base && store._products().find((x) => x.id === base.id);
       if (!p) return { erro: 'O brinde precisa ser um dos produtos do seu carrinho.' };
@@ -441,7 +450,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' });
       return res.end(req.method === 'HEAD' ? undefined : PAGINA_FORA_DO_AR);
     }
-    if (url.pathname === '/api/config' && req.method === 'GET') return json(res, 200, CONFIG_PUBLICA);
+    if (url.pathname === '/api/config' && req.method === 'GET') return json(res, 200, configPublica());
     if (url.pathname === '/api/produtos' && req.method === 'GET') {
       return json(res, 200, store.listProducts().filter((p) => p.ativo !== false).map(produtoPublico));
     }

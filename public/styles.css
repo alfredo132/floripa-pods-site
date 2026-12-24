@@ -320,3 +320,5 @@ main { max-width: 1400px; padding-top: 16px; }
 .brinde { background: #ecfbef; border: 1px solid #9fe3ae; color: #0c4a1c; border-radius: 10px; padding: 10px 12px; margin-top: 12px; font-size: 14px; line-height: 1.35; }
 .brinde label { display: grid; gap: 6px; }
 .brinde select { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #9fe3ae; font: inherit; background: #fff; }
+
+.aviso .oferta-tempo { margin: 10px auto 0; width: fit-content; display: block; background: #a6ff00; color: #000; border-radius: 8px; padding: 4px 12px; font-size: clamp(14px, 2vw, 19px); font-weight: 900; font-variant-numeric: tabular-nums; }

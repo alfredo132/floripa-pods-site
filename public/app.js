@@ -408,6 +408,29 @@
   $('#dlg-idade').addEventListener('cancel', (e) => e.preventDefault());
   $('#idade-sim').addEventListener('click', () => { localStorage.setItem('maior18', '1'); $('#dlg-idade').close(); });
 
+  // Contagem regressiva até o fim real da oferta; ao zerar, tira a faixa e o brinde.
+  function iniciarContador(fimIso) {
+    const fim = Date.parse(fimIso || '');
+    if (!fim) return;
+    const el = $('#aviso-contador');
+    const dois = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      const s = Math.floor((fim - Date.now()) / 1000);
+      if (s <= 0) {
+        clearInterval(timer);
+        $('#aviso').hidden = true;
+        config.brinde_minimo = 0;
+        if ($('#dlg-carrinho').open) renderCarrinho();
+        return;
+      }
+      const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+      el.textContent = `A oferta acaba em ${d > 0 ? `${d} dia${d > 1 ? 's' : ''} e ` : ''}${dois(h)}:${dois(m)}:${dois(s % 60)}`;
+      el.hidden = false;
+    };
+    const timer = setInterval(tick, 1000);
+    tick();
+  }
+
   // ---------- início ----------
   (async () => {
     if (!localStorage.getItem('maior18')) $('#dlg-idade').showModal();
@@ -419,6 +442,7 @@
         $('#aviso-texto').textContent = config.aviso;
         if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;
         $('#aviso').hidden = false;
+        iniciarContador(config.oferta_fim);
       }
       await carregarProdutos();
     } catch {
