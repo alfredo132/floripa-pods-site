@@ -26,7 +26,7 @@ const CONFIG_PUBLICA = {
   taxa_entrega: TAXA_ENTREGA,
   taxa_cartao: TAXA_CARTAO,
   // Faixa no topo do site (vazio em LOJA_OFERTA esconde a faixa).
-  aviso_titulo: process.env.LOJA_OFERTA_TITULO || 'NOVA OFERTA',
+  aviso_titulo: process.env.LOJA_OFERTA_TITULO || 'OFERTA DE ANO NOVO',
   // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
   aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
