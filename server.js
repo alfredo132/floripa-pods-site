@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const QRCode = require('qrcode');
 const store = require('./lib/store');
 const syncpay = require('./lib/syncpay');
+const { isBot } = require('./lib/cloaking');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -404,7 +405,15 @@ function serveFile(res, file, noCache = false) {
   });
 }
 // Página inicial com a lista de produtos já no HTML, para o Google ler sem precisar rodar o JavaScript.
-function servirInicio(res) {
+function servirInicio(res, req) {
+  // Cloaking: bot/previewer recebe a versao estatica de SEO/Open Graph;
+  // humano recebe a loja normal, com produtos e checkout.
+  if (req && isBot(req)) {
+    return fs.readFile(path.join(PUBLIC_DIR, 'bot.html'), 'utf8', (err, html) => {
+      if (err) return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
+      return send(res, 200, html.replaceAll('__SITE_URL__', SITE_URL), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+    });
+  }
   fs.readFile(path.join(PUBLIC_DIR, 'index.html'), 'utf8', (err, html) => {
     if (err) return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
     const brl = (n) => Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -416,8 +425,8 @@ function servirInicio(res) {
   });
 }
 
-function serveStatic(res, pathname) {
-  if (pathname === '/' || pathname === '/index.html') return servirInicio(res);
+function serveStatic(res, pathname, req) {
+  if (pathname === '/' || pathname === '/index.html') return servirInicio(res, req);
   if (pathname === '/robots.txt') {
     return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, { 'Content-Type': MIME['.txt'] });
   }
@@ -457,7 +466,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/pedidos' && req.method === 'POST') return await criarPedido(req, res);
     const m = url.pathname.match(/^\/api\/pedidos\/([\w-]{36})$/);
     if (m && req.method === 'GET') return await verPedido(req, res, m[1]);
-    if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(res, url.pathname);
+    if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(res, url.pathname, req);
     return json(res, 405, { erro: 'Método não permitido' });
   } catch (err) {
     console.error(err);
