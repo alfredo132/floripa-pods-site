@@ -421,4 +421,65 @@ async function servirInicio(res, req) {
       .map((p) => `<li>${escHtml(p.nome)}: ${brl(p.preco)}</li>`).join('');
     const lista = `<section id="produtos" class="grade" aria-live="polite"><ul class="ssr-lista">${itens}</ul></section>`;
     const final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
+    send(res, 200, final, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
+  });
+}
 
+function serveStatic(res, pathname, req) {
+  if (pathname === '/' || pathname === '/index.html') return servirInicio(res, req);
+  if (pathname === '/robots.txt') {
+    return send(res, 200, `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`, { 'Content-Type': MIME['.txt'] });
+  }
+  if (pathname === '/sitemap.xml') {
+    const hoje = new Date().toISOString().slice(0, 10);
+    return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc><lastmod>${hoje}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url></urlset>\n`, { 'Content-Type': MIME['.xml'] });
+  }
+  const rel = pathname === '/' ? '/index.html' : decodeURIComponent(pathname);
+  const file = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (!file.startsWith(PUBLIC_DIR + path.sep) || path.basename(file) === 'admin.html') {
+    return send(res, 404, 'Não encontrado', { 'Content-Type': 'text/plain; charset=utf-8' });
+  }
+  serveFile(res, file);
+}
+
+// ---------- roteamento ----------
+// Site desativado: se existir o arquivo SITE-DESATIVADO na pasta do projeto, a loja sai do ar
+// para os clientes. O painel /admin e o webhook da SyncPay continuam funcionando.
+const ARQUIVO_DESATIVADO = path.join(__dirname, 'SITE-DESATIVADO');
+const PAGINA_FORA_DO_AR = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Site fora do ar</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#f5f6f5;color:#111;text-align:center;padding:24px}h1{font-size:24px;margin:0 0 8px}p{margin:0;color:#555}</style></head><body><div><h1>Site fora do ar</h1><p>Esta loja não está disponível no momento.</p></div></body></html>`;
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  try {
+    if (url.pathname === '/admin' || url.pathname === '/admin/' || url.pathname.startsWith('/api/admin/')) {
+      return await rotasAdmin(req, res, url);
+    }
+    if (url.pathname === '/webhook/syncpay' && req.method === 'POST') return await webhook(req, res);
+    if (fs.existsSync(ARQUIVO_DESATIVADO)) {
+      res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' });
+      return res.end(req.method === 'HEAD' ? undefined : PAGINA_FORA_DO_AR);
+    }
+    if (url.pathname === '/api/config' && req.method === 'GET') return json(res, 200, configPublica());
+    if (url.pathname === '/api/produtos' && req.method === 'GET') {
+      return json(res, 200, store.listProducts().filter((p) => p.ativo !== false).map(produtoPublico));
+    }
+    if (url.pathname === '/api/pedidos' && req.method === 'POST') return await criarPedido(req, res);
+    const m = url.pathname.match(/^\/api\/pedidos\/([\w-]{36})$/);
+    if (m && req.method === 'GET') return await verPedido(req, res, m[1]);
+    if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(res, url.pathname, req);
+    return json(res, 405, { erro: 'Método não permitido' });
+  } catch (err) {
+    console.error(err);
+    if (!res.headersSent) json(res, err.status || 500, { erro: err.status ? err.message : 'Erro interno' });
+  }
+});
+
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Loja rodando em http://${HOST}:${PORT} (pagamentos: ${syncpay.isSimulated() ? 'SIMULADO' : 'PRODUÇÃO'})`);
+    if (!ADMIN_PASSWORD) console.warn('Aviso: defina ADMIN_PASSWORD para liberar o painel em /admin');
+    if (!syncpay.isSimulated() && !WEBHOOK_SECRET) console.warn('Aviso: SYNCPAY_WEBHOOK_SECRET vazio: nenhum pagamento será confirmado pelo webhook');
+  });
+}
+
+module.exports = { server, cpfValido, aplicarStatus };
