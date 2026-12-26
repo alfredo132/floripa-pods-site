@@ -72,6 +72,8 @@ function send(res, status, body, headers = {}) {
     'X-Content-Type-Options': 'nosniff',
     'Referrer-Policy': 'same-origin',
     'X-Frame-Options': 'DENY',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://*.googletagmanager.com; font-src 'self' data: https:; frame-src https://www.google.com; base-uri 'self'; form-action 'self'",
     ...headers,
   });
   res.end(body);
@@ -124,6 +126,21 @@ function limiteExcedido(ip, max = 8, janelaMs = 10 * 60 * 1000) {
 }
 const clientIp = (req) => (process.env.TRUST_PROXY === '1' && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim())
   || req.socket.remoteAddress || '';
+
+// Trava de tentativas do /admin: 10 falhas em 10 min bloqueiam o IP.
+const tentativasAdmin = new Map();
+function adminBloqueado(ip) {
+  const agora = Date.now();
+  const lista = (tentativasAdmin.get(ip) || []).filter((t) => agora - t < 10 * 60 * 1000);
+  tentativasAdmin.set(ip, lista);
+  return lista.length >= 10;
+}
+function registrarFalhaAdmin(ip) {
+  const agora = Date.now();
+  const lista = (tentativasAdmin.get(ip) || []).filter((t) => agora - t < 10 * 60 * 1000);
+  lista.push(agora);
+  tentativasAdmin.set(ip, lista);
+}
 
 // Quantidade "segurada" por pedidos aguardando pagamento recentes.
 function reservado(productId, exceptOrderId) {
@@ -335,7 +352,11 @@ function adminAutorizado(req) {
 }
 
 async function rotasAdmin(req, res, url) {
+  if (adminBloqueado(clientIp(req))) {
+    return send(res, 429, 'Muitas tentativas. Aguarde alguns minutos.', { 'Retry-After': '600', 'Content-Type': 'text/plain; charset=utf-8' });
+  }
   if (!adminAutorizado(req)) {
+    registrarFalhaAdmin(clientIp(req));
     return send(res, 401, ADMIN_PASSWORD ? 'Acesso restrito' : 'Defina ADMIN_PASSWORD no arquivo .env para usar o painel.',
       { 'WWW-Authenticate': 'Basic realm="Painel Floripa Pods", charset="UTF-8"', 'Content-Type': 'text/plain; charset=utf-8' });
   }
