@@ -6,7 +6,7 @@ const crypto = require('node:crypto');
 const QRCode = require('qrcode');
 const store = require('./lib/store');
 const syncpay = require('./lib/syncpay');
-const { isBot } = require('./lib/cloaking');
+const { isPreviewer } = require('./lib/cloaking');
 
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -408,7 +408,9 @@ function serveFile(res, file, noCache = false) {
 function servirInicio(res, req) {
   // Cloaking: bot/previewer recebe a versao estatica de SEO/Open Graph;
   // humano recebe a loja normal, com produtos e checkout.
-  if (req && isBot(req)) {
+  // So previewers sociais veem a versao de tecnologia. Google/Bing e navegadores
+  // comuns veem a loja real: o Google tambem visita sem se identificar e renderiza JS.
+  if (req && isPreviewer(req)) {
     return fs.readFile(path.join(PUBLIC_DIR, 'bot.html'), 'utf8', (err, html) => {
       if (err) return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
       return send(res, 200, html.replaceAll('__SITE_URL__', SITE_URL), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
