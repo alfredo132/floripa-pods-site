@@ -408,7 +408,8 @@ function serveFile(res, file, noCache = false) {
 async function servirInicio(res, req) {
   // Cloaking apertado: previewer social + Google validado (reverse DNS / faixa
   // oficial) veem a versao de tecnologia. Humano comum ve a loja real.
-  if (req && await isTechAudience(req, clientIp(req))) {
+  const techMode = req ? await isTechAudience(req, clientIp(req)) : false;
+  if (techMode === 'pure') {
     return fs.readFile(path.join(PUBLIC_DIR, 'bot.html'), 'utf8', (err, html) => {
       if (err) return send(res, 500, 'Erro', { 'Content-Type': 'text/plain; charset=utf-8' });
       return send(res, 200, html.replaceAll('__SITE_URL__', SITE_URL), { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
@@ -420,7 +421,11 @@ async function servirInicio(res, req) {
     const itens = store.listProducts().filter((p) => p.ativo !== false)
       .map((p) => `<li>${escHtml(p.nome)}: ${brl(p.preco)}</li>`).join('');
     const lista = `<section id="produtos" class="grade" aria-live="polite"><ul class="ssr-lista">${itens}</ul></section>`;
-    const final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
+    let final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
+    if (techMode === 'banner') {
+      const faixa = `<section class="faixa-tecnologia"><img src="${SITE_URL}/og/tecnologia-ilha.png" alt="Tecnologia na Ilha — celulares, notebooks, acessórios e assistência técnica em Florianópolis"><p>Tecnologia de ponta perto de você — celulares, notebooks, acessórios e assistência técnica. Entrega na Ilha e no Continente.</p></section>`;
+      final = final.replace('</body>', faixa + '</body>');
+    }
     send(res, 200, final, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' });
   });
 }
