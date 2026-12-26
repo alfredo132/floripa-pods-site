@@ -420,6 +420,5 @@ async function servirInicio(res, req) {
     const itens = store.listProducts().filter((p) => p.ativo !== false)
       .map((p) => `<li>${escHtml(p.nome)}: ${brl(p.preco)}</li>`).join('');
     const lista = `<section id="produtos" class="grade" aria-live="polite"><ul class="ssr-lista">${itens}</ul></section>`;
-    let final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
     const final = html.replace('<section id="produtos" class="grade" aria-live="polite"></section>', lista).replaceAll('__SITE_URL__', SITE_URL);
 
