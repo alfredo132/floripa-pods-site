@@ -44,6 +44,7 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 - O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
 
 ## Situação atual (no ar)
+- Gateway de Pix escolhido por PAGAMENTO_GATEWAY no .env (syncpay ou flevopay). Integração FlevoPay em lib/flevopay.js (API https://pagamento-processador.org.ua, docs https://app.flevopag.com/documentation). Ligar na VPS: scripts/ligar-flevopay.sh. Webhook /webhook/flevopay?token=... sem HMAC: o status sempre é confirmado por consulta à API (valor conferido).
 - PRÓXIMO PASSO (dono pediu para retomar depois): divulgação. Google Ads/Meta Ads de vape NÃO (proibido pela RDC 855/2024 e pelas políticas; dono já foi avisado, não ajudar a disfarçar anúncio). Opções legítimas oferecidas: SEO (páginas por marca/bairro), textos para Instagram, cupom de indicação.
 - Atualização automática instalada na VPS em 19/12/2026 (cron /etc/cron.d/loja-atualizar, a cada 5 min; log em /var/log/loja-atualizar.log). Antes disso ela não estava instalada.
 - Google Search Console: verificado (arquivo public/googlef887617430e28ef0.html, NÃO apagar), sitemap.xml enviado e indexação pedida em 19/12/2026.

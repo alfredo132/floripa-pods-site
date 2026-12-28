@@ -1,4 +1,4 @@
-// Servidor da loja Floripa Pods: catálogo, carrinho, checkout Pix (SyncPay) e painel.
+// Servidor da loja Floripa Pods: catálogo, carrinho, checkout Pix (SyncPay ou FlevoPay) e painel.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,6 +6,8 @@ const crypto = require('node:crypto');
 const QRCode = require('qrcode');
 const store = require('./lib/store');
 const syncpay = require('./lib/syncpay');
+const flevopay = require('./lib/flevopay');
+const gateway = require('./lib/pagamento');
 const { isTechAudience } = require('./lib/cloaking');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -25,6 +27,7 @@ const RESERVA_MINUTOS = Number(process.env.RESERVA_MINUTOS || 30);
 const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const WEBHOOK_SECRET = process.env.SYNCPAY_WEBHOOK_SECRET || '';
+const FLEVOPAY_WEBHOOK_TOKEN = process.env.FLEVOPAY_WEBHOOK_TOKEN || '';
 
 const CONFIG_PUBLICA = {
   loja: process.env.LOJA_NOME || 'Floripa Pods',
@@ -34,9 +37,10 @@ const CONFIG_PUBLICA = {
   aviso_titulo: process.env.LOJA_OFERTA_TITULO || 'OFERTA DE ANO NOVO',
   // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
+  gateway: gateway.nome === 'flevopay' ? 'FlevoPay' : 'SyncPay',
   aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
   oferta_fim: OFERTA_FIM,
-  simulado: syncpay.isSimulated(),
+  simulado: gateway.isSimulated(),
 };
 
 function configPublica() {
@@ -281,8 +285,11 @@ async function criarPedido(req, res) {
 
   let cobranca;
   try {
-    cobranca = await syncpay.createPixCharge({
+    cobranca = await gateway.createPixCharge({
       amount: order.total,
+      reference: order.id,
+      postbackUrl: gateway.nome === 'flevopay' && FLEVOPAY_WEBHOOK_TOKEN
+        ? `${SITE_URL}/webhook/flevopay?token=${encodeURIComponent(FLEVOPAY_WEBHOOK_TOKEN)}` : undefined,
       description: `Pedido ${order.id.slice(0, 8)} - ${CONFIG_PUBLICA.loja}`,
       client: { name: order.cliente.nome, email: order.cliente.email, document: order.cliente.cpf, phone: order.cliente.telefone },
     });
@@ -304,20 +311,50 @@ async function criarPedido(req, res) {
 async function verPedido(req, res, id) {
   const order = store.getOrder(id);
   if (!order) return json(res, 404, { erro: 'Pedido não encontrado.' });
-  // Contingência: se o webhook atrasar, consulta a SyncPay de vez em quando (máx. 4 vezes).
+  // Contingência: se o webhook atrasar, consulta o gateway de vez em quando.
+  // SyncPay: no máximo 4 consultas (regra deles). FlevoPay: a cada 30 s, até 40 vezes.
+  const flevo = gateway.nome === 'flevopay';
   const idade = Date.now() - Date.parse(order.created_at);
   const ultima = order.ultima_consulta ? Date.now() - Date.parse(order.ultima_consulta) : Infinity;
-  if (order.status === 'pending' && order.transaction_id && !syncpay.isSimulated()
-      && idade > 3 * 60 * 1000 && ultima > 3 * 60 * 1000 && order.consultas < 4) {
+  if (order.status === 'pending' && order.transaction_id && !gateway.isSimulated()
+      && idade > (flevo ? 30 : 180) * 1000 && ultima > (flevo ? 30 : 180) * 1000 && order.consultas < (flevo ? 40 : 4)) {
     await store.mutate(() => { order.consultas += 1; order.ultima_consulta = new Date().toISOString(); });
     try {
-      const t = await syncpay.getTransaction(order.transaction_id);
+      const t = await gateway.consultar(order);
       if (t && t.status && t.status !== order.status) await store.mutate(() => aplicarStatus(order, t.status, 'consulta'));
     } catch (err) {
       console.error('Consulta de status falhou:', err.message);
     }
   }
   return json(res, 200, await pedidoPublico(order));
+}
+
+// Webhook da FlevoPay. Ela não assina o aviso, então: 1) a URL tem um token secreto;
+// 2) o corpo só diz QUAL pedido mudou; o status vem sempre de uma consulta à API da FlevoPay.
+async function webhookFlevopay(req, res, url) {
+  if (!flevopay.tokenValido(url.searchParams.get('token'), FLEVOPAY_WEBHOOK_TOKEN)) {
+    console.warn('Webhook FlevoPay com token inválido recusado');
+    return json(res, 401, { erro: 'token inválido' });
+  }
+  const raw = await readBody(req, 512 * 1024);
+  let evento;
+  try { evento = JSON.parse(raw); } catch { return json(res, 400, { erro: 'JSON inválido' }); }
+  const ref = String(evento.external_id || evento.store_reference || '');
+  const order = ref ? store.getOrder(ref) : null;
+  if (!order || order.pagamento === 'cartao') return json(res, 200, { ok: true }); // teste, saque ou venda de outro canal
+  let t;
+  try { t = await flevopay.getTransaction(order.id); } catch (err) {
+    console.error('Webhook FlevoPay: consulta falhou:', err.message);
+    return json(res, 502, { erro: 'consulta falhou' }); // a FlevoPay tenta de novo
+  }
+  if (!t || !t.status) return json(res, 200, { ok: true });
+  if (t.status === 'completed' && t.amount_cents !== Math.round(order.total * 100)) {
+    console.error(`Webhook FlevoPay: valor diferente no pedido ${order.id} (${t.amount_cents} centavos)`);
+    await store.mutate(() => { order.alerta = 'Valor pago na FlevoPay diferente do total do pedido: confira antes de entregar.'; });
+    return json(res, 200, { ok: true });
+  }
+  if (t.status !== order.status) await store.mutate(() => aplicarStatus(order, t.status, `webhook flevopay ${t.raw_status}`));
+  return json(res, 200, { ok: true });
 }
 
 async function webhook(req, res) {
@@ -363,7 +400,7 @@ async function rotasAdmin(req, res, url) {
   if (url.pathname === '/admin' || url.pathname === '/admin/') return serveFile(res, path.join(PUBLIC_DIR, 'admin.html'), true);
   if (url.pathname === '/api/admin/dados' && req.method === 'GET') {
     return json(res, 200, {
-      simulado: syncpay.isSimulated(),
+      simulado: gateway.isSimulated(),
       produtos: store.listProducts().map((p) => ({ ...p, reservado: reservado(p.id) })),
       pedidos: [...store.listOrders()].reverse().slice(0, 300),
       status: STATUS_PAGAMENTO,
@@ -406,7 +443,7 @@ async function rotasAdmin(req, res, url) {
       });
       return json(res, 200, order);
     }
-    if (!syncpay.isSimulated()) return json(res, 403, { erro: 'Só funciona no modo simulado' });
+    if (!gateway.isSimulated()) return json(res, 403, { erro: 'Só funciona no modo simulado' });
     if (order.status !== 'pending') return json(res, 409, { erro: 'Pedido não está aguardando pagamento' });
     await store.mutate(() => aplicarStatus(order, 'completed', 'simulacao'));
     return json(res, 200, order);
@@ -476,6 +513,7 @@ const server = http.createServer(async (req, res) => {
       return await rotasAdmin(req, res, url);
     }
     if (url.pathname === '/webhook/syncpay' && req.method === 'POST') return await webhook(req, res);
+    if (url.pathname === '/webhook/flevopay' && req.method === 'POST') return await webhookFlevopay(req, res, url);
     if (fs.existsSync(ARQUIVO_DESATIVADO)) {
       res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' });
       return res.end(req.method === 'HEAD' ? undefined : PAGINA_FORA_DO_AR);
@@ -497,9 +535,11 @@ const server = http.createServer(async (req, res) => {
 
 if (require.main === module) {
   server.listen(PORT, HOST, () => {
-    console.log(`Loja rodando em http://${HOST}:${PORT} (pagamentos: ${syncpay.isSimulated() ? 'SIMULADO' : 'PRODUÇÃO'})`);
+    console.log(`Loja rodando em http://${HOST}:${PORT} (pagamentos: ${gateway.isSimulated() ? 'SIMULADO' : 'PRODUÇÃO'})`);
     if (!ADMIN_PASSWORD) console.warn('Aviso: defina ADMIN_PASSWORD para liberar o painel em /admin');
-    if (!syncpay.isSimulated() && !WEBHOOK_SECRET) console.warn('Aviso: SYNCPAY_WEBHOOK_SECRET vazio: nenhum pagamento será confirmado pelo webhook');
+    console.log(`Gateway de Pix: ${gateway.nome}`);
+    if (!gateway.isSimulated() && gateway.nome === 'syncpay' && !WEBHOOK_SECRET) console.warn('Aviso: SYNCPAY_WEBHOOK_SECRET vazio: nenhum pagamento será confirmado pelo webhook');
+    if (!gateway.isSimulated() && gateway.nome === 'flevopay' && !FLEVOPAY_WEBHOOK_TOKEN) console.warn('Aviso: FLEVOPAY_WEBHOOK_TOKEN vazio: nenhum pagamento será confirmado pelo webhook');
   });
 }
 

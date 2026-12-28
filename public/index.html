@@ -201,7 +201,7 @@
           <input type="radio" name="pagamento" value="pix" checked>
           <span class="pag-corpo">
             <span class="pag-nome"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.5 4.2 4.2-4.2 4.2-4.2-4.2zM12 13.1l4.2 4.2-4.2 4.2-4.2-4.2zM6.7 7.8l4.2 4.2-4.2 4.2-4.2-4.2zM17.3 7.8l4.2 4.2-4.2 4.2-4.2-4.2z"/></svg>Pix</span>
-            <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong> Pagamento processado pela SyncPay.</span>
+            <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong> Pagamento processado pela <span class="gw-nome">SyncPay</span>.</span>
           </span>
         </label>
         <label class="pag-op">
@@ -214,7 +214,7 @@
       </div>
 
       <div id="campos-pix" class="campos-pix">
-        <p class="menor">Para gerar o Pix, a SyncPay pede seu CPF e e-mail:</p>
+        <p class="menor">Para gerar o Pix, a <span class="gw-nome">SyncPay</span> pede seu CPF e e-mail:</p>
         <div class="duas">
           <label>CPF<input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"></label>
           <label>E-mail<input name="email" type="email" autocomplete="email"></label>
@@ -242,7 +242,7 @@
       <button id="pix-copiar" class="btn-principal largo">Copiar código Pix</button>
       <div class="pix-seguro">
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5 4.5 5.5v6c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10v-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <p><strong>Pagamento seguro pela SyncPay.</strong> No app do seu banco, o recebedor aparece como <strong id="pix-recebedor">a SyncPay ou a empresa intermediadora</strong>, que processa nossos pagamentos. Confira o valor de <strong id="pix-valor-conf"></strong> antes de confirmar. Dúvidas? Ligue <a href="tel:+5548998714815">(48) 99871-4815</a>.</p>
+        <p><strong>Pagamento seguro pela <span class="gw-nome">SyncPay</span>.</strong> No app do seu banco, o recebedor aparece como <strong id="pix-recebedor">a <span class="gw-nome">SyncPay</span> ou a empresa intermediadora</strong>, que processa nossos pagamentos. Confira o valor de <strong id="pix-valor-conf"></strong> antes de confirmar. Dúvidas? Ligue <a href="tel:+5548998714815">(48) 99871-4815</a>.</p>
       </div>
       <p class="status-linha"><span class="pulso"></span> Aguardando a confirmação do pagamento…</p>
       <p class="menor">Esta tela atualiza sozinha quando o pagamento for aprovado.</p>

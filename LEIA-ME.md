@@ -96,3 +96,11 @@ Só depois disso desative a loja antiga.
 - Testes: `npm test`.
 - Rodar no próprio computador: `npm start` e abrir `http://localhost:3000`. Sem `.env`, o site roda em modo simulado.
 - Produtos novos: acrescente em `data/products.json`, com a foto em `public/img/produtos/`.
+
+## Trocar o Pix para a FlevoPay
+1. Pegue a **Chave Secreta** no painel da FlevoPay (Configurações e API).
+2. Na VPS, rode `bash /opt/loja/scripts/ligar-flevopay.sh` e cole a chave. O script testa a chave, liga a FlevoPay e mostra a URL do webhook.
+3. Cadastre essa URL no painel da FlevoPay em "Webhooks & Integrações" (eventos approved, refunded, chargeback).
+4. Para voltar para a SyncPay: `bash /opt/loja/scripts/ligar-flevopay.sh --voltar-syncpay`.
+
+A FlevoPay não assina os webhooks: o site protege com um token secreto na URL e, ao receber um aviso, confirma o status e o valor consultando a API da FlevoPay antes de marcar o pedido como pago.

@@ -438,6 +438,7 @@
       config = await api('/api/config');
       document.title = config.loja;
       $('#taxa-cartao-txt').textContent = brl(config.taxa_cartao);
+      if (config.gateway) document.querySelectorAll('.gw-nome').forEach((el) => { el.textContent = config.gateway; });
       if (config.aviso) {
         $('#aviso-texto').textContent = config.aviso;
         if (config.aviso_titulo) $('#aviso-titulo').textContent = config.aviso_titulo;

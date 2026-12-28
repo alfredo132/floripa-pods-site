@@ -64,7 +64,7 @@
   async function carregar() {
     dados = await api('/api/admin/dados');
     $('#modo').hidden = !dados.simulado;
-    $('#modo').textContent = 'Modo de teste (simulado): os pagamentos não são reais. Troque SYNCPAY_MODE para "producao" quando a SyncPay estiver configurada.';
+    $('#modo').textContent = 'Modo de teste (simulado): os pagamentos não são reais. Rode o script de ligar o gateway (SyncPay ou FlevoPay) para passar a receber de verdade.';
     renderPedidos();
     renderProdutos();
   }
