@@ -9,6 +9,7 @@ const crypto = require('node:crypto');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loja-'));
 fs.copyFileSync(path.join(__dirname, '..', 'data', 'products.json'), path.join(tmp, 'products.json'));
 process.env.DATA_DIR = tmp;
+process.env.ARQUIVO_PIX_DESLIGADO = path.join(tmp, 'PIX-DESLIGADO');
 process.env.SYNCPAY_MODE = 'simulado';
 process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
 process.env.ADMIN_PASSWORD = 'senha-teste';
@@ -201,8 +202,7 @@ test('oferta mostra a data real de fim no /api/config', async () => {
 });
 
 test('Pix desligado: some do /api/config e pedido no Pix é recusado', async () => {
-  const arq = path.join(__dirname, '..', 'PIX-DESLIGADO');
-  const existia = fs.existsSync(arq);
+  const arq = process.env.ARQUIVO_PIX_DESLIGADO;
   fs.writeFileSync(arq, '');
   try {
     const cfg = await (await fetch(`${base}/api/config`)).json();
@@ -210,5 +210,5 @@ test('Pix desligado: some do /api/config e pedido no Pix é recusado', async () 
     const p = store.listProducts().find((x) => x.estoque >= 1);
     const r = await post('/api/pedidos', { pagamento: 'pix', itens: [{ id: p.id, qtd: 1 }], maior_de_idade: true, cliente, entrega }, { 'X-Forwarded-For': '10.7.7.7' });
     assert.equal(r.status, 409);
-  } finally { if (!existia) fs.rmSync(arq); }
+  } finally { fs.rmSync(arq, { force: true }); }
 });

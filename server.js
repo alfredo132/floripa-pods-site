@@ -44,7 +44,8 @@ const CONFIG_PUBLICA = {
 };
 
 // Pix desligado: se existir o arquivo PIX-DESLIGADO na pasta do projeto, o site só aceita cartão na entrega.
-const pixLigado = () => !fs.existsSync(path.join(__dirname, 'PIX-DESLIGADO'));
+const ARQUIVO_PIX_DESLIGADO = process.env.ARQUIVO_PIX_DESLIGADO || path.join(__dirname, 'PIX-DESLIGADO');
+const pixLigado = () => !fs.existsSync(ARQUIVO_PIX_DESLIGADO);
 function configPublica() {
   const ativa = ofertaAtiva();
   return { ...CONFIG_PUBLICA, aviso: ativa ? CONFIG_PUBLICA.aviso : '', brinde_minimo: brindeMinimo(), pix: pixLigado() };

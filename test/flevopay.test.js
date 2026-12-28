@@ -41,6 +41,7 @@ before(async () => {
   await new Promise((r) => falsa.listen(0, '127.0.0.1', r));
   Object.assign(process.env, {
     DATA_DIR: tmp,
+    ARQUIVO_PIX_DESLIGADO: path.join(tmp, 'PIX-DESLIGADO'),
     PAGAMENTO_GATEWAY: 'flevopay',
     FLEVOPAY_MODE: 'producao',
     FLEVOPAY_API_KEY: 'chave-de-teste',
