@@ -10,6 +10,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'loja-'));
 fs.copyFileSync(path.join(__dirname, '..', 'data', 'products.json'), path.join(tmp, 'products.json'));
 process.env.DATA_DIR = tmp;
 process.env.ARQUIVO_PIX_DESLIGADO = path.join(tmp, 'PIX-DESLIGADO');
+process.env.ARQUIVO_CARTAO_DESLIGADO = path.join(tmp, 'CARTAO-DESLIGADO');
 process.env.SYNCPAY_MODE = 'simulado';
 process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
 process.env.ADMIN_PASSWORD = 'senha-teste';
@@ -209,6 +210,18 @@ test('Pix desligado: some do /api/config e pedido no Pix é recusado', async () 
     assert.equal(cfg.pix, false);
     const p = store.listProducts().find((x) => x.estoque >= 1);
     const r = await post('/api/pedidos', { pagamento: 'pix', itens: [{ id: p.id, qtd: 1 }], maior_de_idade: true, cliente, entrega }, { 'X-Forwarded-For': '10.7.7.7' });
+    assert.equal(r.status, 409);
+  } finally { fs.rmSync(arq, { force: true }); }
+});
+
+test('Cartão desligado: some do /api/config e pedido no cartão é recusado', async () => {
+  const arq = process.env.ARQUIVO_CARTAO_DESLIGADO;
+  fs.writeFileSync(arq, '');
+  try {
+    const cfg = await (await fetch(`${base}/api/config`)).json();
+    assert.equal(cfg.cartao, false);
+    const p = store.listProducts().find((x) => x.estoque >= 1);
+    const r = await post('/api/pedidos', { pagamento: 'cartao', itens: [{ id: p.id, qtd: 1 }], maior_de_idade: true, cliente, entrega }, { 'X-Forwarded-For': '10.6.6.6' });
     assert.equal(r.status, 409);
   } finally { fs.rmSync(arq, { force: true }); }
 });

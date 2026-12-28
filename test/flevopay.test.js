@@ -42,6 +42,7 @@ before(async () => {
   Object.assign(process.env, {
     DATA_DIR: tmp,
     ARQUIVO_PIX_DESLIGADO: path.join(tmp, 'PIX-DESLIGADO'),
+    ARQUIVO_CARTAO_DESLIGADO: path.join(tmp, 'CARTAO-DESLIGADO'),
     PAGAMENTO_GATEWAY: 'flevopay',
     FLEVOPAY_MODE: 'producao',
     FLEVOPAY_API_KEY: 'chave-de-teste',

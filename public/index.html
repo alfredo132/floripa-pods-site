@@ -204,7 +204,7 @@
             <span class="pag-desc">Pague agora pelo QR code, com aprovação na hora. <strong>Entrega grátis.</strong> Pagamento processado pela <span class="gw-nome">SyncPay</span>.</span>
           </span>
         </label>
-        <label class="pag-op">
+        <label class="pag-op" id="op-cartao">
           <input type="radio" name="pagamento" value="cartao">
           <span class="pag-corpo">
             <span class="pag-nome"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.5 9.5h19M6 15h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Cartão de crédito</span>
@@ -226,6 +226,7 @@
 
       <div class="resumo" id="checkout-resumo"></div>
       <p id="checkout-erro" class="erro" role="alert" hidden></p>
+      <p id="sem-pagamento" class="erro" hidden>Pagamentos em manutenção. Voltamos em breve!</p>
       <button class="btn-principal largo" id="btn-pagar">Gerar Pix</button>
     </form>
   </dialog>

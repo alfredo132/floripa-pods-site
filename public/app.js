@@ -270,9 +270,12 @@
   }
 
   function atualizarBotaoPagar() {
+    const nenhum = config.pix === false && config.cartao === false;
+    $('#sem-pagamento').hidden = !nenhum;
+    $('#btn-pagar').disabled = nenhum;
     const cartao = document.querySelector('input[name="pagamento"]:checked')?.value === 'cartao';
-    $('#btn-pagar').textContent = cartao ? 'Enviar pedido' : 'Gerar Pix';
-    $('#campos-pix').hidden = cartao;
+    $('#btn-pagar').textContent = nenhum ? 'Indisponível no momento' : cartao ? 'Enviar pedido' : 'Gerar Pix';
+    $('#campos-pix').hidden = cartao || nenhum;
     $('#checkout-resumo').innerHTML = resumoHtml();
   }
 
@@ -441,10 +444,18 @@
       if (config.pix === false) {
         $('#op-pix').classList.add('pag-off');
         $('#op-pix input').disabled = true;
-        $('#op-pix .pag-desc').innerHTML = '<strong>Pix em manutenção.</strong> Volta em breve. Por enquanto, pague com cartão na entrega.';
+        $('#op-pix .pag-desc').innerHTML = config.cartao === false
+          ? '<strong>Pix em manutenção.</strong> Volta em breve.'
+          : '<strong>Pix em manutenção.</strong> Volta em breve. Por enquanto, pague com cartão na entrega.';
         document.querySelector('input[name="pagamento"][value="cartao"]').checked = true;
         atualizarBotaoPagar();
       }
+      if (config.cartao === false) {
+        $('#op-cartao').hidden = true;
+        $('#op-cartao input').checked = false;
+        if (config.pix !== false) $('#op-pix input').checked = true;
+      }
+      atualizarBotaoPagar();
       if (config.gateway) document.querySelectorAll('.gw-nome').forEach((el) => { el.textContent = config.gateway; });
       if (config.aviso) {
         $('#aviso-texto').textContent = config.aviso;
