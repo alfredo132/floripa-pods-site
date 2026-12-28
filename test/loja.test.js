@@ -199,3 +199,16 @@ test('oferta mostra a data real de fim no /api/config', async () => {
   assert.equal(c.brinde_minimo, 2);
   assert.ok(c.aviso);
 });
+
+test('Pix desligado: some do /api/config e pedido no Pix é recusado', async () => {
+  const arq = path.join(__dirname, '..', 'PIX-DESLIGADO');
+  const existia = fs.existsSync(arq);
+  fs.writeFileSync(arq, '');
+  try {
+    const cfg = await (await fetch(`${base}/api/config`)).json();
+    assert.equal(cfg.pix, false);
+    const p = store.listProducts().find((x) => x.estoque >= 1);
+    const r = await post('/api/pedidos', { pagamento: 'pix', itens: [{ id: p.id, qtd: 1 }], maior_de_idade: true, cliente, entrega }, { 'X-Forwarded-For': '10.7.7.7' });
+    assert.equal(r.status, 409);
+  } finally { if (!existia) fs.rmSync(arq); }
+});

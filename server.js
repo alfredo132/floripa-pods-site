@@ -43,9 +43,11 @@ const CONFIG_PUBLICA = {
   simulado: gateway.isSimulated(),
 };
 
+// Pix desligado: se existir o arquivo PIX-DESLIGADO na pasta do projeto, o site só aceita cartão na entrega.
+const pixLigado = () => !fs.existsSync(path.join(__dirname, 'PIX-DESLIGADO'));
 function configPublica() {
   const ativa = ofertaAtiva();
-  return { ...CONFIG_PUBLICA, aviso: ativa ? CONFIG_PUBLICA.aviso : '', brinde_minimo: brindeMinimo() };
+  return { ...CONFIG_PUBLICA, aviso: ativa ? CONFIG_PUBLICA.aviso : '', brinde_minimo: brindeMinimo(), pix: pixLigado() };
 }
 
 const STATUS_PAGAMENTO = {
@@ -208,6 +210,7 @@ async function criarPedido(req, res) {
   const e = body.entrega || {};
   const erros = [];
   const pagamento = body.pagamento === 'cartao' ? 'cartao' : 'pix';
+  if (pagamento === 'pix' && !pixLigado()) return json(res, 409, { erro: 'O Pix está temporariamente indisponível. Escolha cartão na entrega.' });
   if (!body.maior_de_idade) erros.push('Confirme que você tem 18 anos ou mais.');
   if (!String(c.nome || '').trim() || String(c.nome).trim().length < 3) erros.push('Informe seu nome completo.');
   let tel = onlyDigits(c.telefone);

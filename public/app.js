@@ -438,6 +438,11 @@
       config = await api('/api/config');
       document.title = config.loja;
       $('#taxa-cartao-txt').textContent = brl(config.taxa_cartao);
+      if (config.pix === false) {
+        $('#op-pix').hidden = true;
+        document.querySelector('input[name="pagamento"][value="cartao"]').checked = true;
+        atualizarBotaoPagar();
+      }
       if (config.gateway) document.querySelectorAll('.gw-nome').forEach((el) => { el.textContent = config.gateway; });
       if (config.aviso) {
         $('#aviso-texto').textContent = config.aviso;
