@@ -439,7 +439,9 @@
       document.title = config.loja;
       $('#taxa-cartao-txt').textContent = brl(config.taxa_cartao);
       if (config.pix === false) {
-        $('#op-pix').hidden = true;
+        $('#op-pix').classList.add('pag-off');
+        $('#op-pix input').disabled = true;
+        $('#op-pix .pag-desc').innerHTML = '<strong>Pix em manutenção.</strong> Volta em breve. Por enquanto, pague com cartão na entrega.';
         document.querySelector('input[name="pagamento"][value="cartao"]').checked = true;
         atualizarBotaoPagar();
       }
