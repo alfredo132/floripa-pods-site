@@ -44,6 +44,7 @@ Contato no site: telefone (48) 99871-4815, Instagram @floripaapods, floripapods@
 - O site exportado da Kyte (pelo Vetrix) **não** foi usado, porque dependia do carrinho e dos links da Kyte. O site foi refeito do zero com o mesmo visual.
 
 ## Situação atual (no ar)
+- RzmPay integrada (lib/rzmpay.js, docs https://docs.rzmpay.com, API https://api.rzmpay.com/api/v1, webhook /webhook/rzmpay assinado HMAC). Ligar na VPS: scripts/ligar-rzmpay.sh. Máx R$ 300 por Pix. Depois de ligar, apagar PIX-DESLIGADO para o Pix aparecer.
 - CARTÃO NA ENTREGA DESLIGADO desde 28/12 a pedido do dono (arquivo CARTAO-DESLIGADO na raiz). Com Pix e cartão desligados, o site não aceita pedidos ("Pagamentos em manutenção"). Para religar: apagar o arquivo, commit e push. Quando o Pix voltar, manter o cartão desligado (o dono quer cartão só pelo site; FlevoPay não tem cartão).
 - PIX DESLIGADO desde 28/12 (arquivo PIX-DESLIGADO na raiz): FlevoPay recusa toda cobrança da conta Ekora (400 "Não foi possível processar", acquirer TenantBank) e a chave da SyncPay dá 401. Só cartão na entrega. Para religar o Pix: apagar PIX-DESLIGADO, commit e push.
 - Gateway de Pix escolhido por PAGAMENTO_GATEWAY no .env (syncpay ou flevopay). Integração FlevoPay em lib/flevopay.js (API https://pagamento-processador.org.ua, docs https://app.flevopag.com/documentation). Ligar na VPS: scripts/ligar-flevopay.sh. Webhook /webhook/flevopay?token=... sem HMAC: o status sempre é confirmado por consulta à API (valor conferido).

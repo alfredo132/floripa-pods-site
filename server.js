@@ -7,6 +7,7 @@ const QRCode = require('qrcode');
 const store = require('./lib/store');
 const syncpay = require('./lib/syncpay');
 const flevopay = require('./lib/flevopay');
+const rzmpay = require('./lib/rzmpay');
 const gateway = require('./lib/pagamento');
 const { isTechAudience } = require('./lib/cloaking');
 
@@ -37,7 +38,8 @@ const CONFIG_PUBLICA = {
   aviso_titulo: process.env.LOJA_OFERTA_TITULO || 'OFERTA DE ANO NOVO',
   // Nome que aparece como recebedor no app do banco ao pagar o Pix (vazio = texto genérico da SyncPay).
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
-  gateway: gateway.nome === 'flevopay' ? 'FlevoPay' : 'SyncPay',
+  gateway: gateway.rotulo,
+  pix_maximo: gateway.valorMaximo,
   aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
   oferta_fim: OFERTA_FIM,
   simulado: gateway.isSimulated(),
@@ -255,6 +257,9 @@ async function criarPedido(req, res) {
     }
     const subtotal = round2(itens.reduce((s, i) => s + i.preco * i.qtd, 0));
     const taxa = pagamento === 'cartao' ? TAXA_CARTAO : TAXA_ENTREGA;
+    if (pagamento === 'pix' && gateway.valorMaximo && subtotal + taxa > gateway.valorMaximo) {
+      return { erro: `O Pix aceita pedidos de até R$ ${gateway.valorMaximo.toFixed(2).replace('.', ',')}. Tire algum item do carrinho ou divida em dois pedidos.` };
+    }
     const order = {
       id: crypto.randomUUID(),
       created_at: new Date().toISOString(),
@@ -362,6 +367,30 @@ async function webhookFlevopay(req, res, url) {
     return json(res, 200, { ok: true });
   }
   if (t.status !== order.status) await store.mutate(() => aplicarStatus(order, t.status, `webhook flevopay ${t.raw_status}`));
+  return json(res, 200, { ok: true });
+}
+
+// Webhook da RzmPay: assinado com HMAC-SHA256 (header X-Webhook-Signature) usando o token da credencial.
+async function webhookRzmpay(req, res) {
+  const raw = await readBody(req, 512 * 1024);
+  if (!rzmpay.verifySignature(raw, req.headers['x-webhook-signature'])) {
+    console.warn('Webhook RzmPay com assinatura inválida recusado');
+    return json(res, 401, { erro: 'assinatura inválida' });
+  }
+  let evento;
+  try { evento = JSON.parse(raw); } catch { return json(res, 400, { erro: 'JSON inválido' }); }
+  if (!['transaction.completed', 'transaction.failed'].includes(evento.event)) return json(res, 200, { ok: true });
+  const d = evento.data || {};
+  const order = d.transaction_id ? store.getOrderByTransaction(String(d.transaction_id)) : null;
+  if (!order) return json(res, 200, { ok: true }); // cobrança feita pelo painel ou por outro canal
+  const status = rzmpay.statusInterno(d.status);
+  if (!status) return json(res, 200, { ok: true });
+  if (status === 'completed' && Math.round(Number(d.amount_gross) * 100) !== Math.round(order.total * 100)) {
+    console.error(`Webhook RzmPay: valor diferente no pedido ${order.id} (${d.amount_gross})`);
+    await store.mutate(() => { order.alerta = 'Valor pago na RzmPay diferente do total do pedido: confira antes de entregar.'; });
+    return json(res, 200, { ok: true });
+  }
+  if (status !== order.status) await store.mutate(() => aplicarStatus(order, status, `webhook rzmpay ${evento.event}`));
   return json(res, 200, { ok: true });
 }
 
@@ -522,6 +551,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (url.pathname === '/webhook/syncpay' && req.method === 'POST') return await webhook(req, res);
     if (url.pathname === '/webhook/flevopay' && req.method === 'POST') return await webhookFlevopay(req, res, url);
+    if (url.pathname === '/webhook/rzmpay' && req.method === 'POST') return await webhookRzmpay(req, res);
     if (fs.existsSync(ARQUIVO_DESATIVADO)) {
       res.writeHead(503, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '86400' });
       return res.end(req.method === 'HEAD' ? undefined : PAGINA_FORA_DO_AR);
@@ -547,6 +577,7 @@ if (require.main === module) {
     if (!ADMIN_PASSWORD) console.warn('Aviso: defina ADMIN_PASSWORD para liberar o painel em /admin');
     console.log(`Gateway de Pix: ${gateway.nome}`);
     if (!gateway.isSimulated() && gateway.nome === 'syncpay' && !WEBHOOK_SECRET) console.warn('Aviso: SYNCPAY_WEBHOOK_SECRET vazio: nenhum pagamento será confirmado pelo webhook');
+    if (!gateway.isSimulated() && gateway.nome === 'rzmpay' && !process.env.RZMPAY_TOKEN) console.warn('Aviso: RZMPAY_TOKEN vazio: o Pix não vai funcionar');
     if (!gateway.isSimulated() && gateway.nome === 'flevopay' && !FLEVOPAY_WEBHOOK_TOKEN) console.warn('Aviso: FLEVOPAY_WEBHOOK_TOKEN vazio: nenhum pagamento será confirmado pelo webhook');
   });
 }

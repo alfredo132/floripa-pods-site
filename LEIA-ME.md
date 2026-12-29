@@ -104,3 +104,10 @@ Só depois disso desative a loja antiga.
 4. Para voltar para a SyncPay: `bash /opt/loja/scripts/ligar-flevopay.sh --voltar-syncpay`.
 
 A FlevoPay não assina os webhooks: o site protege com um token secreto na URL e, ao receber um aviso, confirma o status e o valor consultando a API da FlevoPay antes de marcar o pedido como pago.
+
+## Trocar o Pix para a RzmPay
+1. No painel da RzmPay, em **Credenciais da API**, crie uma credencial com as permissões **Gerar cobrança**, **Consultar transações** e **Consultar saldo** (não marque saque) e a URL de Webhook `https://SEU_DOMINIO/webhook/rzmpay`. Copie o Client ID e o token (aparece uma vez só).
+2. Na VPS: `bash /opt/loja/scripts/ligar-rzmpay.sh` e cole os dois.
+3. Limite da RzmPay: R$ 300,00 por Pix. Pedidos maiores são recusados com aviso para dividir.
+
+Os webhooks da RzmPay são assinados com HMAC-SHA256 (header X-Webhook-Signature, chave = token da credencial) e o valor pago é conferido com o total do pedido.

@@ -9,7 +9,8 @@
     "test": "node --test test/*.test.js",
     "testar-syncpay": "node --env-file-if-exists=.env scripts/testar-syncpay.js",
     "criar-webhook": "node --env-file-if-exists=.env scripts/criar-webhook.js",
-    "testar-flevopay": "node --env-file-if-exists=.env scripts/testar-flevopay.js"
+    "testar-flevopay": "node --env-file-if-exists=.env scripts/testar-flevopay.js",
+    "testar-rzmpay": "node --env-file-if-exists=.env scripts/testar-rzmpay.js"
   },
   "engines": {
     "node": ">=22.9"
