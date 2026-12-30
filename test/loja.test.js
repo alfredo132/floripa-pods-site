@@ -15,6 +15,7 @@ process.env.SYNCPAY_MODE = 'simulado';
 process.env.SYNCPAY_WEBHOOK_SECRET = 'segredo-de-teste';
 process.env.ADMIN_PASSWORD = 'senha-teste';
 process.env.TRUST_PROXY = '1';
+process.env.BRINDE_MINIMO = '2'; // os testes cobrem o caso geral leve 2, ganhe 1
 process.env.OFERTA_FIM = '2099-12-31T23:59:59-03:00';
 
 const { server, cpfValido } = require('../server');

@@ -144,7 +144,7 @@
     const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
     return { subtotal, taxa, total: subtotal + taxa, desconto, qtd, cartao, brinde: brindeAtual(qtd) };
   }
-  // Oferta leve 2, ganhe 1: produtos do carrinho que ainda têm 1 unidade sobrando para o brinde.
+  // Oferta compre 1, leve outro de graça (ou leve N, ganhe 1): produtos do carrinho que ainda têm 1 unidade sobrando para o brinde.
   function opcoesBrinde() {
     return carrinho.map((i) => produtos.find((p) => p.id === i.id && p.disponivel > i.qtd)).filter(Boolean);
   }
@@ -159,10 +159,11 @@
     if (!min) return '';
     if (t.qtd < min) {
       const falta = min - t.qtd;
-      return `<div class="brinde">🎁 <strong>Leve ${min}, ganhe 1!</strong> Adicione mais ${falta} produto${falta > 1 ? 's' : ''} e ganhe 1 de brinde.</div>`;
+      return `<div class="brinde">🎁 <strong>${min === 1 ? 'Compre 1, leve outro de GRAÇA!' : `Leve ${min}, ganhe 1!`}</strong> Adicione mais ${falta} produto${falta > 1 ? 's' : ''} e ganhe 1 de brinde.</div>`;
     }
     const ops = opcoesBrinde();
     if (!ops.length) return '<div class="brinde">🎁 Você ganhou 1 brinde, mas os produtos do carrinho estão sem unidade extra no estoque.</div>';
+    if (ops.length === 1) return `<div class="brinde">🎁 <strong>Você ganhou mais 1 ${esc(ops[0].nome)} de GRAÇA!</strong></div>`;
     return `<div class="brinde"><label><span>🎁 <strong>Você ganhou 1 brinde!</strong> Escolha qual:</span>
       <select id="sel-brinde">${ops.map((p) => `<option value="${esc(p.id)}"${t.brinde && t.brinde.id === p.id ? ' selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label></div>`;
   }

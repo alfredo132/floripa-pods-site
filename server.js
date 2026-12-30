@@ -17,9 +17,9 @@ const PUBLIC_DIR = path.join(__dirname, 'public');
 // Pix: entrega grátis. Cartão (pago na entrega, na maquininha): taxa fixa.
 const TAXA_ENTREGA = Number(process.env.TAXA_PIX || 0); // TAXA_ENTREGA antiga (R$ 10) não vale mais
 const TAXA_CARTAO = Number(process.env.TAXA_CARTAO || 10);
-// Oferta "leve 2, ganhe 1": com esta quantidade ou mais no carrinho, o cliente ganha 1 unidade
+// Oferta "compre 1, leve outro de graça": com esta quantidade ou mais no carrinho, o cliente ganha 1 unidade
 // grátis de um dos produtos que comprou (1 brinde por pedido). 0 desliga a oferta.
-const BRINDE_MINIMO = Number(process.env.BRINDE_MINIMO ?? 2);
+const BRINDE_MINIMO = Number(process.env.BRINDE_MINIMO || 1); // vazio = 1; "0" desliga
 // Fim real da oferta (horário de Brasília). Depois disso a faixa e o brinde saem do site sozinhos.
 const OFERTA_FIM = process.env.OFERTA_FIM || '2026-12-31T23:59:59-03:00';
 const ofertaAtiva = () => !(Date.now() > Date.parse(OFERTA_FIM));
@@ -40,7 +40,7 @@ const CONFIG_PUBLICA = {
   pix_recebedor: process.env.LOJA_PIX_RECEBEDOR || '',
   gateway: gateway.rotulo,
   pix_maximo: gateway.valorMaximo,
-  aviso: process.env.LOJA_OFERTA ?? 'Leve 2 e ganhe 1! Comprando 2 produtos, você ganha mais 1 igual a um deles de brinde.',
+  aviso: process.env.LOJA_OFERTA ?? 'Compre 1 e leve outro de GRAÇA! Em qualquer produto, você ganha mais 1 igual de brinde.',
   oferta_fim: OFERTA_FIM,
   simulado: gateway.isSimulated(),
 };
