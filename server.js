@@ -572,6 +572,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
+  require('./lib/ajustes').aplicarPendentes().catch((err) => console.error('Falha ao aplicar ajuste de preços:', err.message));
   server.listen(PORT, HOST, () => {
     console.log(`Loja rodando em http://${HOST}:${PORT} (pagamentos: ${gateway.isSimulated() ? 'SIMULADO' : 'PRODUÇÃO'})`);
     if (!ADMIN_PASSWORD) console.warn('Aviso: defina ADMIN_PASSWORD para liberar o painel em /admin');

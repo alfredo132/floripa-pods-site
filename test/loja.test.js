@@ -226,3 +226,16 @@ test('Cartão desligado: some do /api/config e pedido no cartão é recusado', a
     assert.equal(r.status, 409);
   } finally { fs.rmSync(arq, { force: true }); }
 });
+
+test('ajuste de 20%: termina em ,90 e roda uma vez só', async () => {
+  const { terminaEm90, aplicarPendentes } = require('../lib/ajustes');
+  assert.equal(terminaEm90(129.9 * 0.8), 103.9);
+  assert.equal(terminaEm90(349.9 * 0.8), 279.9);
+  const p = store.listProducts().find((x) => x.preco_de > 0);
+  await store.mutate(() => { p.preco = 1; });
+  await aplicarPendentes();
+  assert.equal(p.preco, terminaEm90(p.preco_de * 0.8));
+  await store.mutate(() => { p.preco = 7.9; }); // mudança feita depois, no painel
+  await aplicarPendentes();
+  assert.equal(p.preco, 7.9);
+});
